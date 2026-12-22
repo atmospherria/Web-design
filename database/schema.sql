@@ -33,6 +33,15 @@ BEGIN TRY
     )
         THROW 51001, 'A project object or EF migration history exists; baseline refused.', 1;
 
+    -- Operator must also independently rule out server-level DDL triggers before use.
+    IF EXISTS
+    (
+        SELECT 1
+        FROM sys.triggers
+        WHERE parent_class = 0 AND is_disabled = 0
+    )
+        THROW 51004, 'Enabled database DDL trigger exists; its side effects cannot be controlled.', 1;
+
     EXEC(N'CREATE SCHEMA [portfolio_demo] AUTHORIZATION [dbo];');
 
     CREATE TABLE [portfolio_demo].[Profile]
