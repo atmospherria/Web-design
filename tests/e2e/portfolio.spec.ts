@@ -15,6 +15,7 @@ type Overrides = {
   projectsStatus?: number;
   details?: Record<string, { status: number; body: unknown }>;
   detailGate?: Promise<void>;
+  onDetailRequest?: () => void;
 };
 
 function problem(status: number) {
@@ -49,6 +50,7 @@ async function stubApi(page: Page, options: Overrides = {}) {
       if (url.pathname.startsWith('/api/v1/projects/')) {
         const slug = url.pathname.slice('/api/v1/projects/'.length);
         const result = options.details?.[slug] ?? (slug === project.slug ? { status: 200, body: detail } : { status: 404, body: problem(404) });
+        options.onDetailRequest?.();
         await options.detailGate;
         if (options.detailGate && !new URL(page.url()).pathname.startsWith('/projects/')) {
           try {
@@ -166,10 +168,13 @@ for (const section of ['about', 'skills', 'projects', 'contact'] as const) {
 test('returns to projects while detail is loading', async ({ page }) => {
   let releaseDetail!: () => void;
   const detailGate = new Promise<void>(resolve => { releaseDetail = resolve; });
+  let markDetailRequested!: () => void;
+  const detailRequested = new Promise<void>(resolve => { markDetailRequested = resolve; });
   try {
-    await stubApi(page, { detailGate });
+    await stubApi(page, { detailGate, onDetailRequest: markDetailRequested });
     await page.goto(`/projects/${project.slug}`, { waitUntil: 'domcontentloaded' });
     await expect(page.getByText('Loading project…', { exact: true })).toBeVisible();
+    await detailRequested;
     await page.locator('main a[href="/#projects"]').first().click();
     await expect(page).toHaveURL(url => url.pathname === '/' && url.hash === '#projects');
     await expect(page.locator('#projects')).toBeInViewport();
