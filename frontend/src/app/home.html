@@ -1,0 +1,54 @@
+<ng-container *ngIf="portfolio$ | async as portfolio">
+  <section class="hero shell" id="about" aria-labelledby="about-title">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> PORTFOLIO / 01</p>
+      <h1 id="about-title">Viktoriia Safonova <span>(Piankova)</span><span class="accent">.</span></h1>
+      <p *ngIf="portfolio.status === 'loading'" role="status">Loading portfolio…</p>
+      <div *ngIf="portfolio.status === 'error'" role="alert"><p>Could not load portfolio information.</p><button type="button" (click)="retryPortfolio()">Try again</button></div>
+      <ng-container *ngIf="portfolio.status === 'success'">
+        <p class="hero-lead" *ngIf="portfolio.data.profile.headline">{{ portfolio.data.profile.headline }}</p>
+        <p class="muted bio" *ngIf="portfolio.data.profile.bio; else noBio">{{ portfolio.data.profile.bio }}</p>
+        <ng-template #noBio><p class="muted">About information is not available yet.</p></ng-template>
+      </ng-container>
+      <a class="button" routerLink="/" fragment="projects">Explore projects <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="art-core">VS</div><span class="art-label">PORTFOLIO / 01</span></div>
+  </section>
+  <section class="shell section" id="skills" aria-labelledby="skills-title">
+    <p class="eyebrow">01 / EXPERTISE</p><h2 id="skills-title">Skills<span class="accent">.</span></h2>
+    <p *ngIf="portfolio.status === 'loading'" role="status">Loading skills…</p>
+    <div *ngIf="portfolio.status === 'error'" role="alert"><p>Could not load skills.</p><button type="button" (click)="retryPortfolio()">Try again</button></div>
+    <ng-container *ngIf="portfolio.status === 'success'">
+      <ul class="skill-list" *ngIf="portfolio.data.skills.length; else noSkills"><li *ngFor="let skill of portfolio.data.skills"><strong>{{ skill.name }}</strong><span>{{ skill.category }}</span></li></ul>
+      <ng-template #noSkills><p class="muted">No skills available yet.</p></ng-template>
+      <div class="subsection" *ngIf="portfolio.data.experience.length" aria-labelledby="experience-title">
+        <p class="eyebrow">02 / EXPERIENCE</p><h2 id="experience-title">Experience<span class="accent">.</span></h2>
+        <ul class="experience-list"><li *ngFor="let item of portfolio.data.experience"><h3>{{ item.roleTitle }} / {{ item.company }}</h3><p class="eyebrow">{{ item.startDate }} — {{ item.endDate || 'Present' }}</p><p class="muted">{{ item.summary }}</p></li></ul>
+      </div>
+    </ng-container>
+  </section>
+  <section class="shell section projects" id="projects" aria-labelledby="projects-title">
+    <div class="section-heading"><div><p class="eyebrow">03 / SELECTED WORK</p><h2 id="projects-title">Projects<span class="accent">.</span></h2></div><p class="muted">A selection of work and explorations.</p></div>
+    <ng-container *ngIf="projects$ | async as state">
+      <p *ngIf="state.status === 'loading'" role="status">Loading projects…</p>
+      <div *ngIf="state.status === 'error'" role="alert"><p>Could not load projects.</p><button type="button" (click)="retryProjects()">Try again</button></div>
+      <ng-container *ngIf="state.status === 'success'"><p class="muted" *ngIf="!state.data.length">No projects available yet.</p>
+        <div class="project-grid"><article class="project-card" *ngFor="let project of state.data">
+          <p class="eyebrow">PROJECT <span *ngIf="project.isDemo"> / Fictional demo</span></p>
+          <h3><a [routerLink]="['/projects', project.slug]">{{ project.title }} <span aria-hidden="true">↗</span></a></h3>
+          <p class="muted">{{ project.summary }}</p><ul class="tags" aria-label="Technologies"><li *ngFor="let tech of project.technologies">{{ tech }}</li></ul>
+        </article></div>
+      </ng-container>
+    </ng-container>
+  </section>
+  <section class="shell section" id="contact" aria-labelledby="contact-title">
+    <p class="eyebrow">04 / CONTACT</p><h2 id="contact-title">Get in touch<span class="accent">.</span></h2>
+    <p *ngIf="portfolio.status === 'loading'" role="status">Loading contact details…</p>
+    <div *ngIf="portfolio.status === 'error'" role="alert"><p>Could not load contact details.</p><button type="button" (click)="retryPortfolio()">Try again</button></div>
+    <ng-container *ngIf="portfolio.status === 'success'">
+      <a *ngIf="emailUrl(portfolio.data.profile.contactEmail) as email" class="contact-link" [href]="email">{{ portfolio.data.profile.contactEmail }} ↗</a>
+      <ul class="links"><li *ngFor="let link of portfolio.data.links"><a *ngIf="webUrl(link.url) as url" [href]="url" target="_blank" rel="noopener noreferrer">{{ link.label }} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
+      <p class="muted" *ngIf="!emailUrl(portfolio.data.profile.contactEmail) && !hasWebLinks(portfolio.data.links)">Contact details are not available yet.</p>
+    </ng-container>
+  </section>
+</ng-container>
