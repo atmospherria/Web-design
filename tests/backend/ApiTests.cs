@@ -10,6 +10,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Portfolio.Api;
 using Xunit;
 
+[assembly: WebApplicationFactoryContentRoot("Portfolio.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null", "../../../../../backend", "Portfolio.Api.csproj", "0")]
+
 public sealed class ApiTests
 {
     private sealed class App : WebApplicationFactory<Program>
