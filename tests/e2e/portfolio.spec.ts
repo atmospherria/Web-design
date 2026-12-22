@@ -50,6 +50,14 @@ async function stubApi(page: Page, options: Overrides = {}) {
         const slug = url.pathname.slice('/api/v1/projects/'.length);
         const result = options.details?.[slug] ?? (slug === project.slug ? { status: 200, body: detail } : { status: 404, body: problem(404) });
         await options.detailGate;
+        if (options.detailGate && !new URL(page.url()).pathname.startsWith('/projects/')) {
+          try {
+            await route.abort();
+          } catch {
+            // The request may already have been cancelled.
+          }
+          return;
+        }
         return json(result.status, result.body);
       }
       return json(503);
@@ -147,7 +155,7 @@ for (const section of ['about', 'skills', 'projects', 'contact'] as const) {
     await stubApi(page);
     await page.goto(`/projects/${project.slug}`);
     await expect(page.getByText(detail.description, { exact: true })).toBeVisible();
-    await page.locator('header').getByRole('navigation').getByRole('link', { name: section, exact: true }).click();
+    await page.locator('header').getByRole('navigation').getByRole('link', { name: section[0].toUpperCase() + section.slice(1), exact: true }).click();
     await expect(page).toHaveURL(url => url.pathname === '/' && url.hash === `#${section}`);
     await expect(page.locator(`#${section}`)).toBeInViewport();
     await expect(page.getByText(portfolio.profile.displayName, { exact: true })).toBeVisible();
