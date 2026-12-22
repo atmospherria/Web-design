@@ -30,21 +30,31 @@ export class AppComponent { readonly menuOpen = signal(false); }
   standalone: true, imports: [RouterLink],
   template: `
   <div class="wrap">
-    @if (portfolioState(); as state) {
-      @if (state.status === 'loading') { <section class="hero"><p role="status">Loading portfolio…</p></section> }
-      @else if (state.status === 'error') { <section class="hero"><p class="eyebrow">// PORTFOLIO</p><h1>Portfolio</h1><p role="alert">{{ state.message }}</p><button class="button secondary" type="button" (click)="loadPortfolio()">Retry portfolio</button></section> }
-      @else {
-        <section class="hero" id="about" aria-labelledby="hero-title">
+    <section class="hero" id="about" aria-labelledby="hero-title">
+      @if (portfolioState(); as state) {
+        @if (state.status === 'loading') { <div class="hero-copy"><h1 id="hero-title">Portfolio</h1><p role="status">Loading portfolio…</p></div> }
+        @else if (state.status === 'error') { <div class="hero-copy"><p class="eyebrow">// PORTFOLIO</p><h1 id="hero-title">Portfolio</h1><p role="alert">{{ state.message }}</p><button class="button secondary" type="button" (click)="loadPortfolio()">Retry portfolio</button></div> }
+        @else {
           <div class="hero-copy"><p class="eyebrow"><span aria-hidden="true">●</span> DIGITAL PORTFOLIO / 01</p>
             <h1 id="hero-title"><span>{{ state.data.profile.displayName }}</span><span class="accent">.</span></h1>
             @if (state.data.profile.headline) { <p class="hero-headline">{{ state.data.profile.headline }}</p> }
             @if (state.data.profile.bio) { <p class="intro">{{ state.data.profile.bio }}</p> }
             <div class="actions"><a class="button primary" routerLink="/" fragment="projects">Explore projects <span aria-hidden="true">↗</span></a><a class="button secondary" routerLink="/" fragment="contact">Get in touch <span aria-hidden="true">↗</span></a></div>
           </div><div class="hero-art" aria-hidden="true"><div class="art-top"><span>PORTFOLIO.EXE</span><span>↗</span></div><div class="art-center"><span>&lt;</span><strong>/</strong><span>&gt;</span></div><div class="art-bottom"><span>CREATIVE SYSTEMS</span><span>● ONLINE</span></div></div>
-        </section>
-        <section class="section" id="skills" aria-labelledby="skills-title"><div class="section-heading"><div><p class="eyebrow">// 02 — TOOLKIT</p><h2 id="skills-title">Skills<span class="accent">.</span></h2></div><p>Tools &amp; technologies</p></div>
+        }
+      }
+    </section>
+    <section class="section" id="skills" aria-labelledby="skills-title"><div class="section-heading"><div><p class="eyebrow">// 02 — TOOLKIT</p><h2 id="skills-title">Skills<span class="accent">.</span></h2></div><p>Tools &amp; technologies</p></div>
+      @if (portfolioState(); as state) {
+        @if (state.status === 'loading') { <p>Loading skills…</p> }
+        @else if (state.status === 'error') { <p>Skills unavailable. Please retry portfolio above.</p> }
+        @else {
           @if (state.data.skills.length) { <ul class="skill-list">@for (skill of state.data.skills; track skill.id) { <li><span>{{ skill.name }}</span><small>{{ skill.category }}</small></li> }</ul> } @else { <p class="muted">No skills available yet.</p> }
-        </section>
+        }
+      }
+    </section>
+    @if (portfolioState(); as state) {
+      @if (state.status === 'ready') {
         <section class="section" id="experience" aria-labelledby="experience-title"><div class="section-heading"><div><p class="eyebrow">// 03 — BACKGROUND</p><h2 id="experience-title">Experience<span class="accent">.</span></h2></div></div>
           @if (state.data.experience.length) { <ul class="experience-list">@for (item of state.data.experience; track item.id) { <li><div><h3>{{ item.roleTitle }}</h3><p class="accent">{{ item.company }}</p></div><div><p>{{ item.summary }}</p><p class="muted">{{ item.startDate }} — {{ item.endDate || 'Present' }}</p></div></li> }</ul> } @else { <p class="muted">No experience available yet.</p> }
         </section>
@@ -90,7 +100,7 @@ export class HomeComponent {
     @if (state(); as current) {
       @if (current.status === 'loading') { <p role="status">Loading project…</p> }
       @else if (current.status === 'error') { <h1>Project</h1><p role="alert">{{ current.message }}</p><button class="button secondary" type="button" (click)="retry()">Retry project</button> }
-      @else { <article><p class="eyebrow">// PROJECT DETAILS</p>@if (current.data.isDemo) { <p class="demo-badge">Fictional demo</p> }<h1><span>{{ current.data.title }}</span><span class="accent">.</span></h1><p class="hero-headline">{{ current.data.summary }}</p><div class="detail-panel"><div class="editor-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>{{ current.data.slug }}.project</span></div><div class="detail-content"><h2>About this project</h2><p class="description">{{ current.data.description }}</p>@if (current.data.technologies.length) { <h2>Technologies</h2><ul class="tags">@for (tech of current.data.technologies; track $index) { <li>{{ tech }}</li> }</ul> }<div class="actions">@if (safeUrl(current.data.liveUrl); as url) { <a class="button primary" [href]="url" target="_blank" rel="noopener noreferrer">Live project ↗</a> }@if (safeUrl(current.data.sourceUrl); as url) { <a class="button secondary" [href]="url" target="_blank" rel="noopener noreferrer">Source code ↗</a> }</div></div></div></article> }
+      @else { <article><p class="eyebrow">// PROJECT DETAILS</p>@if (current.data.isDemo) { <p class="demo-badge">Fictional demo</p> }<h1><span>{{ current.data.title }}</span><span class="accent">.</span></h1><p class="hero-headline">{{ current.data.summary }}</p><div class="detail-panel"><div class="editor-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>{{ current.data.slug }}.project</span></div><div class="detail-content">@if (current.data.description !== null) { <h2>About this project</h2><p class="description">{{ current.data.description }}</p> }@if (current.data.technologies.length) { <h2>Technologies</h2><ul class="tags">@for (tech of current.data.technologies; track $index) { <li>{{ tech }}</li> }</ul> }<div class="actions">@if (safeUrl(current.data.liveUrl); as url) { <a class="button primary" [href]="url" target="_blank" rel="noopener noreferrer">Live project ↗</a> }@if (safeUrl(current.data.sourceUrl); as url) { <a class="button secondary" [href]="url" target="_blank" rel="noopener noreferrer">Source code ↗</a> }</div></div></div></article> }
     }</div>`
 })
 export class ProjectDetailComponent {
