@@ -196,7 +196,8 @@ test('returns to projects from a detail error', async ({ page }) => {
   await expect(page.getByText(project.title, { exact: true }).first()).toBeVisible();
 });
 
-test('API errors follow the backend problem response contract', async ({ page }) => {
+// This checks only the browser route stub; it does not validate backend responses.
+test('stubbed API errors expose the configured problem response fixtures', async ({ page }) => {
   await stubApi(page, { portfolioStatus: 503 });
   await page.goto('/');
   const responses = await page.evaluate(async () => {
