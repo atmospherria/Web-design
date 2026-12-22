@@ -32,6 +32,51 @@ IF OBJECT_ID(N'[portfolio_demo].[ProjectTechnology]', N'U') IS NULL
 BEGIN TRY
     BEGIN TRANSACTION;
 
+    -- Row-level security can mask existing rows, even when a policy is disabled.
+    IF EXISTS (
+        SELECT 1
+        FROM sys.security_predicates AS sp
+        INNER JOIN sys.security_policies AS policy ON policy.object_id = sp.object_id
+        WHERE sp.target_object_id IN (
+            OBJECT_ID(N'[portfolio_demo].[Profile]', N'U'),
+            OBJECT_ID(N'[portfolio_demo].[ProfileLink]', N'U'),
+            OBJECT_ID(N'[portfolio_demo].[Skill]', N'U'),
+            OBJECT_ID(N'[portfolio_demo].[Experience]', N'U'),
+            OBJECT_ID(N'[portfolio_demo].[Project]', N'U'),
+            OBJECT_ID(N'[portfolio_demo].[ProjectTechnology]', N'U')
+        )
+    )
+        THROW 51025, 'A target table has a security policy predicate; filtered rows are unsafe.', 1;
+
+    -- Reject unexpected insert-target columns and Project Id generation.
+    IF (SELECT COUNT(*) FROM sys.columns
+        WHERE object_id = OBJECT_ID(N'[portfolio_demo].[Profile]', N'U')) <> 5
+       OR EXISTS (
+           SELECT name
+           FROM (VALUES (N'Id'), (N'DisplayName'), (N'Headline'), (N'Bio'), (N'ContactEmail')) AS expected(name)
+           EXCEPT
+           SELECT name FROM sys.columns
+           WHERE object_id = OBJECT_ID(N'[portfolio_demo].[Profile]', N'U')
+       )
+       OR (SELECT COUNT(*) FROM sys.columns
+           WHERE object_id = OBJECT_ID(N'[portfolio_demo].[Project]', N'U')) <> 10
+       OR EXISTS (
+           SELECT name
+           FROM (VALUES (N'Id'), (N'Slug'), (N'Title'), (N'Summary'), (N'IsDemo'),
+                        (N'IsPublished'), (N'SortOrder'), (N'Description'), (N'LiveUrl'), (N'SourceUrl')) AS expected(name)
+           EXCEPT
+           SELECT name FROM sys.columns
+           WHERE object_id = OBJECT_ID(N'[portfolio_demo].[Project]', N'U')
+       )
+       OR NOT EXISTS (
+           SELECT 1 FROM sys.columns
+           WHERE object_id = OBJECT_ID(N'[portfolio_demo].[Project]', N'U')
+             AND name = N'Id'
+             AND is_identity = 1
+             AND default_object_id = 0
+       )
+        THROW 51026, 'Insert target columns or Project Id generation do not match the baseline; seed refused.', 1;
+
     -- Exclusive serializable table locks protect the empty checks through commit.
     IF EXISTS (SELECT 1 FROM [portfolio_demo].[Profile] WITH (TABLOCKX, HOLDLOCK))
         THROW 51010, 'Profile is not empty; seed refused.', 1;
