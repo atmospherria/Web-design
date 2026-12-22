@@ -8,7 +8,7 @@ export interface Portfolio {
   experience: { id: number | string; company: string; roleTitle: string; summary: string; startDate: string; endDate: string | null }[];
 }
 export interface Project { slug: string; title: string; summary: string; isDemo: boolean; technologies: string[]; }
-export interface ProjectDetail extends Project { description: string; liveUrl: string | null; sourceUrl: string | null; }
+export interface ProjectDetail extends Project { description: string | null; liveUrl: string | null; sourceUrl: string | null; }
 
 // Do not render destinations with a non-HTTPS scheme, embedded credentials or malformed syntax.
 export function safeHttpsUrl(value: string | null | undefined): string | null {
@@ -19,8 +19,10 @@ export function safeHttpsUrl(value: string | null | undefined): string | null {
   } catch { return null; }
 }
 
+// Safe necessary-condition superset of backend PublicContent.Email, which also checks
+// .NET MailAddress; all backend-accepted addresses satisfy this guard.
 export function safeEmail(value: string | null | undefined): string | null {
-  if (!value || !/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,}$/.test(value)) return null;
+  if (!value || value.length > 254 || !/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,}(?![\s\S])/.test(value)) return null;
   return 'mailto:' + encodeURIComponent(value);
 }
 
