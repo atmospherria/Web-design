@@ -9,6 +9,71 @@ const portfolio = { profile: { displayName: 'Synthetic Name', headline: null, bi
 const project = { slug: 'demo', title: 'Example', summary: 'Summary', isDemo: true, technologies: ['TS'] };
 
 describe('home', () => {
+  it('preserves section anchors through portfolio loading, error, and retry', async () => {
+    const requests: Subject<unknown>[] = [];
+    const api = {
+      portfolio: () => {
+        const request = new Subject<unknown>();
+        requests.push(request);
+        return request;
+      },
+      projects: () => of([])
+    };
+    await TestBed.configureTestingModule({ imports: [HomeComponent], providers: [provideRouter([]), { provide: PortfolioApi, useValue: api }] }).compileComponents();
+    const fixture = TestBed.createComponent(HomeComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const selectors = ['#about', '#skills', '#hero-title', '#skills-title'];
+    const anchors = selectors.map(selector => {
+      const matches = el.querySelectorAll(selector);
+      expect(matches.length).toBe(1);
+      return matches[0];
+    });
+    const expectSameAnchors = () => {
+      selectors.forEach((selector, index) => {
+        const matches = el.querySelectorAll(selector);
+        expect(matches.length).toBe(1);
+        expect(matches[0]).toBe(anchors[index]);
+      });
+    };
+
+    expect(el.querySelector('#about [role="status"]')).not.toBeNull();
+    requests[0].error(new HttpErrorResponse({ status: 503 }));
+    fixture.detectChanges();
+    expectSameAnchors();
+    expect(el.querySelector('#about [role="status"]')).toBeNull();
+    expect(el.querySelector('#about [role="alert"]')).not.toBeNull();
+    expect(Array.from(el.querySelectorAll('#about button')).some(button => /retry/i.test(button.textContent || ''))).toBeTrue();
+    expect(el.querySelector('#skills')?.textContent).toMatch(/unavailable|error/i);
+
+    fixture.componentInstance.loadPortfolio();
+    fixture.detectChanges();
+    expect(requests.length).toBe(2);
+    expectSameAnchors();
+    expect(el.querySelector('#about [role="status"]')).not.toBeNull();
+    expect(el.querySelector('#about [role="alert"]')).toBeNull();
+
+    requests[1].next({ ...portfolio, skills: [{ name: 'TypeScript', category: 'Languages' }] });
+    requests[1].complete();
+    fixture.detectChanges();
+    expectSameAnchors();
+    expect(el.querySelector('#hero-title')?.textContent?.trim()).toBeTruthy();
+    expect(el.querySelector('#skills-title')?.textContent?.trim()).toBeTruthy();
+    expect(el.querySelector('#skills li')?.textContent).toContain('TypeScript');
+    expect(el.querySelector('#about [role="alert"]')).toBeNull();
+  });
+
+  it('renders an encoded contact email link', async () => {
+    const withEmail = { ...portfolio, profile: { ...portfolio.profile, contactEmail: 'name+tag@example.org' } };
+    await TestBed.configureTestingModule({ imports: [HomeComponent], providers: [provideRouter([]), { provide: PortfolioApi, useValue: { portfolio: () => of(withEmail), projects: () => of([]) } }] }).compileComponents();
+    const fixture = TestBed.createComponent(HomeComponent);
+    fixture.detectChanges();
+    const link: HTMLAnchorElement | null = fixture.nativeElement.querySelector('a[href^="mailto:"]');
+    expect(link).not.toBeNull();
+    expect(link?.getAttribute('href')).toBe('mailto:name%2Btag%40example.org');
+    expect(link?.textContent?.trim()).toBeTruthy();
+  });
+
   it('renders supplied text safely, labels demos, and omits unsafe links', async () => {
     await TestBed.configureTestingModule({ imports: [HomeComponent], providers: [provideRouter([]), { provide: PortfolioApi, useValue: { portfolio: () => of(portfolio), projects: () => of([project]) } }] }).compileComponents();
     const fixture = TestBed.createComponent(HomeComponent);
@@ -39,6 +104,21 @@ describe('home', () => {
 });
 
 describe('project detail', () => {
+  it('omits the description section when the description is null', async () => {
+    const api = { project: () => of({ ...project, description: null, liveUrl: 'https://example.com', sourceUrl: null }) };
+    await TestBed.configureTestingModule({ imports: [ProjectDetailComponent], providers: [provideRouter([]), { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ slug: 'demo' })) } }, { provide: PortfolioApi, useValue: api }] }).compileComponents();
+    const fixture = TestBed.createComponent(ProjectDetailComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.textContent).not.toContain('About this project');
+    expect(el.querySelector('p.description')).toBeNull();
+    expect(el.textContent).toContain(project.title);
+    expect(el.textContent).toContain('TS');
+    const liveLink = el.querySelector('a[href="https://example.com"]');
+    expect(liveLink).not.toBeNull();
+    expect(liveLink?.textContent?.trim()).toBeTruthy();
+  });
+
   it('distinguishes a 404 and retries to render a demo', async () => {
     let calls = 0;
     const api = { project: () => ++calls === 1 ? throwError(() => new HttpErrorResponse({ status: 404 })) : of({ ...project, description: '<script>bad</script>', liveUrl: 'http://example.com', sourceUrl: null }) };
@@ -47,6 +127,8 @@ describe('project detail', () => {
     expect(fixture.nativeElement.textContent).toContain('Project not found');
     fixture.componentInstance.retry(); fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Fictional demo');
+    expect(fixture.nativeElement.textContent).toContain('About this project');
+    expect(fixture.nativeElement.querySelector('p.description')?.textContent).toContain('<script>bad</script>');
     expect(fixture.nativeElement.textContent).toContain('<script>bad</script>');
     expect(fixture.nativeElement.querySelector('script')).toBeNull();
     expect(fixture.nativeElement.querySelector('a[href^="http:"]')).toBeNull();
