@@ -19,8 +19,11 @@ describe('portfolio API', () => {
     portfolio.flush({ profile: { displayName: 'Test', headline: null, bio: null, contactEmail: null }, links: [], skills: [], experience: [] });
     api.projects().subscribe(value => expect(value).toEqual([]));
     http.expectOne('/api/v1/projects').flush([]);
-    api.project('demo').subscribe(value => expect(value.isDemo).toBe(true));
-    http.expectOne('/api/v1/projects/demo').flush({ slug: 'demo', title: 'Demo', summary: '', isDemo: true, technologies: [], description: '', liveUrl: null, sourceUrl: null });
+    api.project('demo').subscribe(value => {
+      expect(value.isDemo).toBe(true);
+      expect(value.description).toBeNull();
+    });
+    http.expectOne('/api/v1/projects/demo').flush({ slug: 'demo', title: 'Demo', summary: '', isDemo: true, technologies: [], description: null, liveUrl: null, sourceUrl: null });
   });
   it('encodes route parameters', () => {
     api.project('a/b').subscribe();
@@ -43,5 +46,24 @@ describe('outbound destinations', () => {
     expect(safeEmail(null)).toBeNull();
     expect(safeEmail('a@example.com?subject=hello')).toBeNull();
     expect(safeEmail('a@example.com')).toBe('mailto:a%40example.com');
+  });
+  it('creates email links for backend-accepted fixtures from ContentValidationTests.cs', () => {
+    const local = 'a'.repeat(64);
+    const domain = 'b'.repeat(63) + '.' + 'c'.repeat(63) + '.' + 'd'.repeat(57) + '.org';
+    const fixtures = ['name+tag@example.org', 'USER@example.COM', local + '@' + domain];
+    expect(fixtures[2].length).toBe(254);
+    for (const value of fixtures) {
+      expect(safeEmail(value)).toBe('mailto:' + encodeURIComponent(value));
+    }
+  });
+  it('rejects overlong, whitespace, and injected email values', () => {
+    const overlong = 'a'.repeat(64) + '@' + 'b'.repeat(63) + '.' + 'c'.repeat(63) + '.' + 'd'.repeat(58) + '.org';
+    expect(overlong.length).toBe(255);
+    for (const value of [overlong, 'name@example.org\n', ' name@example.org', 'name@example.org?subject=hello']) {
+      expect(safeEmail(value)).toBeNull();
+    }
+  });
+  it('encodes local-part special characters as frontend guard behavior', () => {
+    expect(safeEmail('tag?x#y%z@example.org')).toBe('mailto:tag%3Fx%23y%25z%40example.org');
   });
 });
