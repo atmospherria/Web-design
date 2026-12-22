@@ -25,4 +25,8 @@ Independently inspect the entire target, migration history, database and server-
 
 Names, types and nullability follow `backend/Data.cs`; uniqueness follows the database collation. `Description` uses `DATALENGTH <= 20000` for a maximum of 10,000 UTF-16 code units, including trailing spaces. `backend/Data.cs` configures both date-order and description-length checks. `PortfolioReader` enforces date order and the 10,000 UTF-16 code-unit description limit, and requires an optional description to be nonblank when supplied. A migration generated from the current model must still be independently compared with this baseline and tested. API validation also requires nonblank public text, lowercase hyphenated slugs, valid HTTPS URLs without credentials, and valid email; database constraints alone do not implement all of those rules. Validate any future content before publication. The default for `IsPublished` is false; the fictional seed explicitly opts in to publication.
 
+### Read indexes
+
+`schema.sql` defines four nonclustered indexes: `ProfileLink(SortOrder, Id)`, `Skill(SortOrder, Id)`, `Experience(StartDate DESC, Id DESC)`, and `Project(IsPublished, SortOrder, Id)`. They are intended to support the API's ordered and filtered reads, but add write and storage costs and remain unbenchmarked hypotheses. `verify.sql` shows key ordinal and direction for manual review. A future EF migration may need explicit matching configuration; do not run or apply both baseline paths.
+
 No SQL was executed or database contacted when authoring these files. SQL Server syntax, transaction behavior, constraints, seed concurrency, provider compatibility and integration remain untested; test them on an authorized disposable SQL Server instance before any deployment.
