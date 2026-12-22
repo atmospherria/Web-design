@@ -42,6 +42,32 @@ describe('outbound destinations', () => {
     for (const value of ['http://example.com', 'javascript:alert(1)', '//example.com', 'https://user:pass@example.com', 'https://user@example.com', ' https://example.com', 'not a URL', '']) expect(safeHttpsUrl(value)).toBeNull();
     expect(safeHttpsUrl(null)).toBeNull();
   });
+  it('rejects raw backslashes before URL normalization', () => {
+    for (const value of [
+      'https:\\example.com',
+      'https://example.com\\path',
+      'https://example.com/path?next=\\other',
+      'https://example.com/path#\\fragment'
+    ]) expect(safeHttpsUrl(value)).toBeNull();
+  });
+  it('rejects all raw C0, DEL and C1 controls, including inside URLs', () => {
+    for (let code = 0; code <= 0x9f; code++) {
+      if (code > 0x1f && code < 0x7f) continue;
+      const control = String.fromCharCode(code);
+      for (const value of [
+        control + 'https://example.com/path',
+        'https://exa' + control + 'mple.com/path',
+        'https://example.com/pa' + control + 'th',
+        'https://example.com/path?query=' + control + 'value',
+        'https://example.com/path#fragment' + control
+      ]) expect(safeHttpsUrl(value)).toBeNull();
+    }
+  });
+  it('keeps valid HTTPS normalization and percent-encoded characters', () => {
+    expect(safeHttpsUrl('HTTPS://EXAMPLE.COM:443/path?query=value#fragment')).toBe('https://example.com/path?query=value#fragment');
+    expect(safeHttpsUrl('https://example.com/%5C%00%7F%9F')).toBe('https://example.com/%5C%00%7F%9F');
+    expect(safeHttpsUrl(undefined)).toBeNull();
+  });
   it('does not create email links for missing or injected values', () => {
     expect(safeEmail(null)).toBeNull();
     expect(safeEmail('a@example.com?subject=hello')).toBeNull();

@@ -12,7 +12,9 @@ export interface ProjectDetail extends Project { description: string | null; liv
 
 // Do not render destinations with a non-HTTPS scheme, embedded credentials or malformed syntax.
 export function safeHttpsUrl(value: string | null | undefined): string | null {
-  if (!value || value !== value.trim()) return null;
+  // Check the raw value before URL can normalize backslashes or discard controls.
+  // .NET char.IsControl includes C0, DEL and C1 controls.
+  if (!value || value !== value.trim() || /[\\\x00-\x1f\x7f-\x9f]/.test(value)) return null;
   try {
     const parsed = new URL(value);
     return parsed.protocol === 'https:' && !!parsed.hostname && !parsed.username && !parsed.password ? parsed.href : null;
