@@ -28,6 +28,7 @@ public sealed class PortfolioDbContext(DbContextOptions<PortfolioDbContext> opti
             e.ToTable("ProfileLink"); e.HasKey(x => x.Id);
             e.Property(x => x.Label).HasMaxLength(50).IsRequired();
             e.Property(x => x.Url).HasMaxLength(2048).IsRequired();
+            e.HasIndex(x => new { x.SortOrder, x.Id }).HasDatabaseName("IX_ProfileLink_SortOrder_Id");
         });
         model.Entity<Skill>(e =>
         {
@@ -35,6 +36,7 @@ public sealed class PortfolioDbContext(DbContextOptions<PortfolioDbContext> opti
             e.Property(x => x.Name).HasMaxLength(80).IsRequired();
             e.Property(x => x.Category).HasMaxLength(80).IsRequired();
             e.HasIndex(x => x.Name).IsUnique();
+            e.HasIndex(x => new { x.SortOrder, x.Id }).HasDatabaseName("IX_Skill_SortOrder_Id");
         });
         model.Entity<Experience>(e =>
         {
@@ -44,10 +46,23 @@ public sealed class PortfolioDbContext(DbContextOptions<PortfolioDbContext> opti
             e.Property(x => x.Summary).HasMaxLength(1000).IsRequired();
             e.Property(x => x.StartDate).HasColumnType("date");
             e.Property(x => x.EndDate).HasColumnType("date");
+            e.HasIndex(x => new { x.StartDate, x.Id }).HasDatabaseName("IX_Experience_StartDate_Id").IsDescending(true, true);
         });
         model.Entity<Project>(e =>
         {
-            e.ToTable("Project", t => t.HasCheckConstraint("CK_Project_Description_Length", "[Description] IS NULL OR DATALENGTH([Description]) <= 20000")); e.HasKey(x => x.Id);
+            e.ToTable("Project", t =>
+            {
+                t.HasCheckConstraint("CK_Project_Description_Length", "[Description] IS NULL OR DATALENGTH([Description]) <= 20000");
+                t.HasCheckConstraint("CK_Project_Slug_Canonical", """
+                    DATALENGTH([Slug]) BETWEEN 1 AND 120
+                    AND DATALENGTH([Slug]) = LEN([Slug])
+                    AND [Slug] COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^a-z0-9-]%'
+                    AND LEFT([Slug], 1) COLLATE Latin1_General_100_BIN2 LIKE '[a-z0-9]'
+                    AND RIGHT([Slug], 1) COLLATE Latin1_General_100_BIN2 LIKE '[a-z0-9]'
+                    AND [Slug] COLLATE Latin1_General_100_BIN2 NOT LIKE '%--%'
+                    """);
+            });
+            e.HasKey(x => x.Id);
             e.Property(x => x.Slug).IsUnicode(false).HasMaxLength(120).IsRequired();
             e.HasIndex(x => x.Slug).IsUnique();
             e.Property(x => x.Title).HasMaxLength(150).IsRequired();
@@ -56,6 +71,7 @@ public sealed class PortfolioDbContext(DbContextOptions<PortfolioDbContext> opti
             e.Property(x => x.LiveUrl).HasMaxLength(2048);
             e.Property(x => x.SourceUrl).HasMaxLength(2048);
             e.Property(x => x.IsPublished).HasDefaultValue(false);
+            e.HasIndex(x => new { x.IsPublished, x.SortOrder, x.Id }).HasDatabaseName("IX_Project_IsPublished_SortOrder_Id");
         });
         model.Entity<ProjectTechnology>(e =>
         {
