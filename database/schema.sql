@@ -1,15 +1,37 @@
 -- SQL Server baseline. Review database/README.md before use.
--- Refuse an existing namespace or EF migration history; never reconcile in place.
+-- Require no caller transaction and database metadata visibility.
+-- Refuse the namespace, project objects, or EF migration history; never reconcile in place.
 SET NOCOUNT ON;
+
+IF @@TRANCOUNT <> 0
+BEGIN
+    -- THROW honors XACT_ABORT; disable it to avoid aborting the caller's transaction.
+    SET XACT_ABORT OFF;
+    THROW 51002, 'Baseline requires no active transaction; caller transaction was not modified.', 1;
+END;
+
 SET XACT_ABORT ON;
+
+IF ISNULL(HAS_PERMS_BY_NAME(DB_NAME(), 'DATABASE', 'VIEW DEFINITION'), 0) <> 1
+    THROW 51003, 'Database VIEW DEFINITION permission is required for baseline preflight.', 1;
 
 BEGIN TRY
     BEGIN TRANSACTION;
 
     IF SCHEMA_ID(N'portfolio_demo') IS NOT NULL
         THROW 51000, 'portfolio_demo already exists; baseline refused.', 1;
-    IF OBJECT_ID(N'dbo.__EFMigrationsHistory', N'U') IS NOT NULL
-        THROW 51001, 'EF migration history exists; review the target and choose one baseline path.', 1;
+    IF EXISTS
+    (
+        SELECT 1
+        FROM sys.objects AS o
+        INNER JOIN sys.schemas AS s ON s.schema_id = o.schema_id
+        WHERE o.name IN
+        (
+            N'Profile', N'ProfileLink', N'Skill', N'Experience',
+            N'Project', N'ProjectTechnology', N'__EFMigrationsHistory'
+        )
+    )
+        THROW 51001, 'A project object or EF migration history exists; baseline refused.', 1;
 
     EXEC(N'CREATE SCHEMA [portfolio_demo] AUTHORIZATION [dbo];');
 
