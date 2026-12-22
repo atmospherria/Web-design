@@ -41,9 +41,10 @@ public sealed class ContentValidationTests
     [Fact]
     public void Email_maximum_length_is_254_utf16_units()
     {
-        var suffix = "@example.org";
-        Assert.True(PublicContent.Email(new string('a', 254 - suffix.Length) + suffix));
-        Assert.False(PublicContent.Email(new string('a', 255 - suffix.Length) + suffix));
+        var domain = new string('b', 63) + "." + new string('c', 63) + "." + new string('d', 57) + ".org";
+        var suffix = "@" + domain;
+        Assert.True(PublicContent.Email(new string('a', 64) + suffix));
+        Assert.False(PublicContent.Email(new string('a', 65) + suffix));
     }
 
     private static PortfolioDbContext NewContext() => new(
