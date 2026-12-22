@@ -77,9 +77,10 @@ api.MapGet("/profile", async (PortfolioReader reader, CancellationToken ct) => R
 api.MapGet("/skills", async (PortfolioReader reader, CancellationToken ct) => Results.Ok(await reader.Skills(ct)));
 api.MapGet("/experience", async (PortfolioReader reader, CancellationToken ct) => Results.Ok(await reader.Experience(ct)));
 api.MapGet("/projects", async (PortfolioReader reader, CancellationToken ct) => Results.Ok(await reader.Projects(ct)));
-api.MapGet("/projects/{slug}", async (string slug, PortfolioReader reader, CancellationToken ct) =>
+api.MapGet("/projects/{slug}", async (string slug, HttpContext context, CancellationToken ct) =>
 {
     if (!PublicContent.ValidSlug(slug)) return (IResult)Results.NotFound();
+    var reader = context.RequestServices.GetRequiredService<PortfolioReader>();
     var project = await reader.Project(slug, ct);
     return project is null ? (IResult)Results.NotFound() : Results.Ok(project);
 });
