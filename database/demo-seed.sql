@@ -32,7 +32,7 @@ IF OBJECT_ID(N'[portfolio_demo].[ProjectTechnology]', N'U') IS NULL
 BEGIN TRY
     BEGIN TRANSACTION;
 
-    -- Row-level security can mask existing rows, even when a policy is disabled.
+    -- Reject all security predicates: enabled policies can mask existing rows.
     IF EXISTS (
         SELECT 1
         FROM sys.security_predicates AS sp
