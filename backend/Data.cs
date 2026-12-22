@@ -38,7 +38,7 @@ public sealed class PortfolioDbContext(DbContextOptions<PortfolioDbContext> opti
         });
         model.Entity<Experience>(e =>
         {
-            e.ToTable("Experience"); e.HasKey(x => x.Id);
+            e.ToTable("Experience", t => t.HasCheckConstraint("CK_Experience_Dates", "[EndDate] IS NULL OR [EndDate] >= [StartDate]")); e.HasKey(x => x.Id);
             e.Property(x => x.Company).HasMaxLength(150).IsRequired();
             e.Property(x => x.RoleTitle).HasMaxLength(150).IsRequired();
             e.Property(x => x.Summary).HasMaxLength(1000).IsRequired();
@@ -47,7 +47,7 @@ public sealed class PortfolioDbContext(DbContextOptions<PortfolioDbContext> opti
         });
         model.Entity<Project>(e =>
         {
-            e.ToTable("Project"); e.HasKey(x => x.Id);
+            e.ToTable("Project", t => t.HasCheckConstraint("CK_Project_Description_Length", "[Description] IS NULL OR DATALENGTH([Description]) <= 20000")); e.HasKey(x => x.Id);
             e.Property(x => x.Slug).IsUnicode(false).HasMaxLength(120).IsRequired();
             e.HasIndex(x => x.Slug).IsUnique();
             e.Property(x => x.Title).HasMaxLength(150).IsRequired();
