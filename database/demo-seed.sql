@@ -1,7 +1,49 @@
 -- SQL Server demo data only; review database/README.md before use.
 -- Requires all six portfolio tables to be empty. Never merges or overwrites data.
 SET NOCOUNT ON;
+
+-- Reject caller-owned transactions without allowing THROW to roll them back.
+IF @@TRANCOUNT > 0
+BEGIN
+    SET XACT_ABORT OFF;
+    THROW 51016, 'Seed requires no active caller transaction.', 1;
+END;
+
 SET XACT_ABORT ON;
+
+-- Metadata visibility is required to verify tables and their triggers.
+IF COALESCE(HAS_PERMS_BY_NAME(DB_NAME(), 'DATABASE', 'VIEW DEFINITION'), 0) <> 1
+    THROW 51017, 'Database VIEW DEFINITION permission is required.', 1;
+
+-- Reject missing objects and objects that are not user tables.
+IF OBJECT_ID(N'[portfolio_demo].[Profile]', N'U') IS NULL
+    THROW 51018, 'Profile is missing or is not a user table.', 1;
+IF OBJECT_ID(N'[portfolio_demo].[ProfileLink]', N'U') IS NULL
+    THROW 51019, 'ProfileLink is missing or is not a user table.', 1;
+IF OBJECT_ID(N'[portfolio_demo].[Skill]', N'U') IS NULL
+    THROW 51020, 'Skill is missing or is not a user table.', 1;
+IF OBJECT_ID(N'[portfolio_demo].[Experience]', N'U') IS NULL
+    THROW 51021, 'Experience is missing or is not a user table.', 1;
+IF OBJECT_ID(N'[portfolio_demo].[Project]', N'U') IS NULL
+    THROW 51022, 'Project is missing or is not a user table.', 1;
+IF OBJECT_ID(N'[portfolio_demo].[ProjectTechnology]', N'U') IS NULL
+    THROW 51023, 'ProjectTechnology is missing or is not a user table.', 1;
+
+-- Reject all DML triggers, including disabled ones, on the target tables.
+IF EXISTS (
+    SELECT 1
+    FROM sys.triggers
+    WHERE parent_class = 1
+      AND parent_id IN (
+          OBJECT_ID(N'[portfolio_demo].[Profile]', N'U'),
+          OBJECT_ID(N'[portfolio_demo].[ProfileLink]', N'U'),
+          OBJECT_ID(N'[portfolio_demo].[Skill]', N'U'),
+          OBJECT_ID(N'[portfolio_demo].[Experience]', N'U'),
+          OBJECT_ID(N'[portfolio_demo].[Project]', N'U'),
+          OBJECT_ID(N'[portfolio_demo].[ProjectTechnology]', N'U')
+      )
+)
+    THROW 51024, 'A target table has a DML trigger; seed refused.', 1;
 
 BEGIN TRY
     BEGIN TRANSACTION;
