@@ -61,6 +61,19 @@ ul { padding: 0; margin: 0; list-style: none; }
 .site-footer { border-top: 1px solid #273b33; padding: 2rem 0; color: $color-text-muted; font: .75rem/1.5 ui-monospace, monospace; }.site-footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; }
 .detail { padding-top: 4rem; padding-bottom: 7rem; min-height: 70vh; }.back-link { display: inline-block; color: $color-accent; margin-bottom: 3rem; }.detail h1 { margin-top: .7rem; }.detail-panel { margin-top: 3rem; height: auto; }.detail-content { padding: clamp(1.5rem, 4vw, 3rem); }.detail-content h2 { font-size: 1.35rem; margin: 0 0 1rem; }.description { white-space: pre-wrap; overflow-wrap: anywhere; color: $color-text-muted; margin-bottom: 2rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+// Keep API-provided content readable in narrow grid and flex layouts.
+.hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+.hero-copy, .experience-list li > div, .editor-bar > span:not(.dots), .skill-list li, .social-links li { min-width: 0; }
+.hero-headline, .intro, .skill-list li, .experience-list li, .card-summary, .social-links li, .site-footer, .button { overflow-wrap: anywhere; }
+.skill-list li { max-width: 100%; flex-wrap: wrap; }
+.button { max-width: 100%; }
+.project-card:focus-within { border-color: $color-accent; }
+
+// Nonessential feedback is only animated when motion is permitted.
+@media (prefers-reduced-motion: no-preference) {
+  .project-card { transition: border-color $duration-fast $ease-standard; }
+}
+
 @media (max-width: 63.99rem) { .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.hero { gap: 2rem; } }
 @media (max-width: 47.99rem) { .header-inner { flex-wrap: wrap; padding-block: .75rem; }.menu-toggle { display: inline-block; } nav { display: none; flex-basis: 100%; flex-direction: column; align-items: stretch; gap: 0; } nav.open { display: flex; } nav a { padding: .75rem 0; } .hero { grid-template-columns: 1fr; padding: 4rem 0; min-height: 0; }.hero-art { min-height: 16rem; }.section { padding: 3.5rem 0; }.section-heading { display: block; }.section-heading > p { margin-top: 1rem; }.project-grid { grid-template-columns: 1fr; }.experience-list li { grid-template-columns: 1fr; gap: .5rem; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
