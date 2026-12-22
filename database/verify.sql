@@ -50,6 +50,20 @@ JOIN sys.columns AS rc ON rc.[object_id] = fkc.[referenced_object_id] AND rc.[co
 WHERE OBJECT_SCHEMA_NAME(fk.[parent_object_id]) = N'portfolio_demo'
 ORDER BY fk.[name], fkc.[constraint_column_id];
 
+-- Report all DML triggers on portfolio tables, including disabled triggers.
+SELECT t.[name] AS [TableName], tr.[name] AS [TriggerName],
+       tr.[is_disabled], tr.[is_instead_of_trigger]
+FROM sys.tables AS t
+JOIN sys.triggers AS tr ON tr.[parent_id] = t.[object_id] AND tr.[parent_class] = 1
+WHERE t.[schema_id] = SCHEMA_ID(N'portfolio_demo')
+ORDER BY t.[name], tr.[name];
+
+-- Enabled database-level DDL triggers may have side effects requiring operator review.
+SELECT tr.[name] AS [TriggerName], tr.[is_disabled]
+FROM sys.triggers AS tr
+WHERE tr.[parent_class] = 0 AND tr.[is_disabled] = 0
+ORDER BY tr.[name];
+
 -- Dynamic SQL avoids name binding failures when a table is missing. Counts do not expose PII.
 IF OBJECT_ID(N'portfolio_demo.Profile', N'U') IS NOT NULL
    AND OBJECT_ID(N'portfolio_demo.ProfileLink', N'U') IS NOT NULL
