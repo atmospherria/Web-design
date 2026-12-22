@@ -104,6 +104,47 @@ public sealed class ErrorContractTests
         }
     }
 
+    [Theory]
+    [InlineData("INVALID", false)]
+    [InlineData("bad--slug", false)]
+    [InlineData("-bad", false)]
+    [InlineData("bad-", false)]
+    [InlineData("INVALID", true)]
+    [InlineData("bad--slug", true)]
+    public async Task Invalid_slug_returns_404_before_reader_failure(string slug, bool unexpected)
+    {
+        Exception failure = unexpected ? new InvalidOperationException(Secret) : new DatabaseUnavailableException();
+        using var app = new App(failure);
+        using var client = app.CreateClient();
+        using var response = await client.GetAsync($"/api/v1/projects/{slug}");
+        await AssertError(response, HttpStatusCode.NotFound, "Not found");
+    }
+
+    [Fact]
+    public async Task Overlong_slug_returns_404_before_reader_failure()
+    {
+        using var app = new App(new DatabaseUnavailableException());
+        using var client = app.CreateClient();
+        var slug = new string('a', 121);
+        using var response = await client.GetAsync($"/api/v1/projects/{slug}");
+        await AssertError(response, HttpStatusCode.NotFound, "Not found");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Valid_slug_returns_error_for_reader_failure(bool unexpected)
+    {
+        Exception failure = unexpected ? new InvalidOperationException(Secret) : new DatabaseUnavailableException();
+        using var app = new App(failure);
+        using var client = app.CreateClient();
+        using var response = await client.GetAsync("/api/v1/projects/valid-slug");
+        await AssertError(
+            response,
+            unexpected ? HttpStatusCode.InternalServerError : HttpStatusCode.ServiceUnavailable,
+            unexpected ? "Internal server error" : "Service unavailable");
+    }
+
     [Fact]
     public async Task Wrong_method_preserves_allow_header()
     {
