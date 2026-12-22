@@ -1,0 +1,53 @@
+// Design-system primitives. This partial emits no CSS by itself.
+// Values are provisional design recommendations; consuming styles own component behavior.
+
+// Palette and semantic roles
+$color-background: #080d0b !default;
+$color-surface: #101916 !default;
+$color-accent: #40e69a !default;
+$color-text: #f0f7f3 !default;
+$color-text-muted: #b8c9c0 !default;
+$color-border: #547166 !default;
+$color-danger: #ffb4ab !default;
+$color-on-accent: #080d0b !default;
+$color-focus-inner: #080d0b !default;
+$color-focus-outer: #f0f7f3 !default;
+
+// Typography: system fonts; no external font dependency.
+$font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !default;
+$font-mono: ui-monospace, "Cascadia Code", "Segoe UI Mono", Consolas, monospace !default;
+$font-size-small: 0.875rem !default;
+$font-size-body: 1rem !default;
+$font-size-heading: clamp(1.75rem, 3vw, 2.75rem) !default;
+$font-size-hero: clamp(2.5rem, 6vw, 5rem) !default;
+$line-height-body: 1.6 !default;
+$line-height-heading: 1.1 !default;
+
+// Spacing, shape and layout
+$space-1: 0.25rem !default;
+$space-2: 0.5rem !default;
+$space-3: 0.75rem !default;
+$space-4: 1rem !default;
+$space-6: 1.5rem !default;
+$space-8: 2rem !default;
+$space-12: 3rem !default;
+$space-16: 4rem !default;
+$space-24: 6rem !default;
+$radius-small: 0.375rem !default;
+$radius-card: 0.75rem !default;
+$radius-pill: 9999px !default;
+$content-max: 72rem !default;
+$gutter-mobile: 1rem !default;
+$gutter-wide: 2rem !default;
+$target-min: 2.75rem !default;
+
+// Min-width breakpoints, intentionally not emitted as media queries.
+$breakpoint-tablet: 48rem !default;
+$breakpoint-desktop: 64rem !default;
+
+// Motion: consumers must supply a reduced-motion override.
+$duration-fast: 150ms !default;
+$duration-standard: 220ms !default;
+$ease-standard: cubic-bezier(0.2, 0, 0, 1) !default;
+$focus-width: 2px !default;
+$focus-offset: 2px !default;
