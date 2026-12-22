@@ -117,6 +117,15 @@ BEGIN TRY
         [LiveUrl] nvarchar(2048) NULL,
         [SourceUrl] nvarchar(2048) NULL,
         CONSTRAINT [PK_Project] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_Project_Slug_Canonical] CHECK
+        (
+            DATALENGTH([Slug]) BETWEEN 1 AND 120
+            AND DATALENGTH([Slug]) = LEN([Slug])
+            AND [Slug] COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^a-z0-9-]%'
+            AND LEFT([Slug], 1) COLLATE Latin1_General_100_BIN2 LIKE '[a-z0-9]'
+            AND RIGHT([Slug], 1) COLLATE Latin1_General_100_BIN2 LIKE '[a-z0-9]'
+            AND [Slug] COLLATE Latin1_General_100_BIN2 NOT LIKE '%--%'
+        ),
         CONSTRAINT [CK_Project_Description_Length] CHECK ([Description] IS NULL OR DATALENGTH([Description]) <= 20000)
     );
     CREATE UNIQUE INDEX [IX_Project_Slug] ON [portfolio_demo].[Project] ([Slug]);
