@@ -33,9 +33,9 @@ api.MapGet("/experience", async (PortfolioReader reader, CancellationToken ct) =
 api.MapGet("/projects", async (PortfolioReader reader, CancellationToken ct) => Results.Ok(await reader.Projects(ct)));
 api.MapGet("/projects/{slug}", async (string slug, PortfolioReader reader, CancellationToken ct) =>
 {
-    if (!PublicContent.ValidSlug(slug)) return Results.NotFound();
+    if (!PublicContent.ValidSlug(slug)) return (IResult)Results.NotFound();
     var project = await reader.Project(slug, ct);
-    return project is null ? Results.NotFound() : Results.Ok(project);
+    return project is null ? (IResult)Results.NotFound() : Results.Ok(project);
 });
 
 app.Run();
