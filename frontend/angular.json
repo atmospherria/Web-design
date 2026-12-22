@@ -7,30 +7,20 @@
       "projectType": "application",
       "root": "",
       "sourceRoot": "src",
-      "prefix": "app",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
-          "options": {
-            "browser": "src/main.ts",
-            "index": "src/index.html",
-            "polyfills": ["zone.js"],
-            "tsConfig": "tsconfig.app.json",
-            "styles": ["src/styles.scss"]
-          }
+          "options": { "browser": "src/main.ts", "index": "src/index.html", "tsConfig": "tsconfig.app.json", "styles": ["src/styles.scss"] },
+          "configurations": { "production": { "outputHashing": "all" }, "development": { "optimization": false, "sourceMap": true } },
+          "defaultConfiguration": "production"
         },
         "serve": {
           "builder": "@angular/build:dev-server",
-          "options": { "buildTarget": "portfolio:build" }
+          "options": { "proxyConfig": "proxy.conf.json" },
+          "configurations": { "production": { "buildTarget": "portfolio:build:production" }, "development": { "buildTarget": "portfolio:build:development" } },
+          "defaultConfiguration": "development"
         },
-        "test": {
-          "builder": "@angular/build:karma",
-          "options": {
-            "polyfills": ["zone.js", "zone.js/testing"],
-            "tsConfig": "tsconfig.spec.json",
-            "styles": ["src/styles.scss"]
-          }
-        }
+        "test": { "builder": "@angular/build:unit-test", "options": { "buildTarget": "portfolio:build:development", "tsConfig": "tsconfig.spec.json" } }
       }
     }
   }
