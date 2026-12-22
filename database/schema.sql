@@ -78,6 +78,7 @@ BEGIN TRY
         [SortOrder] int NOT NULL,
         CONSTRAINT [PK_ProfileLink] PRIMARY KEY ([Id])
     );
+    CREATE NONCLUSTERED INDEX [IX_ProfileLink_SortOrder_Id] ON [portfolio_demo].[ProfileLink] ([SortOrder], [Id]);
 
     CREATE TABLE [portfolio_demo].[Skill]
     (
@@ -88,6 +89,7 @@ BEGIN TRY
         CONSTRAINT [PK_Skill] PRIMARY KEY ([Id])
     );
     CREATE UNIQUE INDEX [IX_Skill_Name] ON [portfolio_demo].[Skill] ([Name]);
+    CREATE NONCLUSTERED INDEX [IX_Skill_SortOrder_Id] ON [portfolio_demo].[Skill] ([SortOrder], [Id]);
 
     CREATE TABLE [portfolio_demo].[Experience]
     (
@@ -100,6 +102,7 @@ BEGIN TRY
         CONSTRAINT [PK_Experience] PRIMARY KEY ([Id]),
         CONSTRAINT [CK_Experience_Dates] CHECK ([EndDate] IS NULL OR [EndDate] >= [StartDate])
     );
+    CREATE NONCLUSTERED INDEX [IX_Experience_StartDate_Id] ON [portfolio_demo].[Experience] ([StartDate] DESC, [Id] DESC);
 
     CREATE TABLE [portfolio_demo].[Project]
     (
@@ -117,6 +120,7 @@ BEGIN TRY
         CONSTRAINT [CK_Project_Description_Length] CHECK ([Description] IS NULL OR DATALENGTH([Description]) <= 20000)
     );
     CREATE UNIQUE INDEX [IX_Project_Slug] ON [portfolio_demo].[Project] ([Slug]);
+    CREATE NONCLUSTERED INDEX [IX_Project_IsPublished_SortOrder_Id] ON [portfolio_demo].[Project] ([IsPublished], [SortOrder], [Id]);
 
     CREATE TABLE [portfolio_demo].[ProjectTechnology]
     (
