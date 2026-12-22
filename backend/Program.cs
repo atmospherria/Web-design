@@ -6,8 +6,23 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Logging.AddFilter("Microsoft.EntityFrameworkCore.Database", LogLevel.None);
 builder.Logging.AddFilter("Microsoft.EntityFrameworkCore.Query", LogLevel.None);
 builder.Services.AddDbContext<PortfolioDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("Portfolio"),
-        sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "portfolio_demo")));
+{
+    var connectionString = builder.Configuration.GetConnectionString("Portfolio");
+    if (string.IsNullOrWhiteSpace(connectionString))
+        throw new DatabaseUnavailableException();
+
+    try
+    {
+        _ = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(connectionString);
+    }
+    catch (ArgumentException)
+    {
+        throw new DatabaseUnavailableException();
+    }
+
+    options.UseSqlServer(connectionString,
+        sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "portfolio_demo"));
+});
 builder.Services.AddScoped<PortfolioReader>();
 
 var app = builder.Build();
@@ -76,6 +91,7 @@ static bool IsKnownFailure(Exception exception)
     for (Exception? current = exception; current is not null; current = current.InnerException)
     {
         if (current is InvalidPublicContentException
+            or DatabaseUnavailableException
             or DbException
             or DbUpdateException
             or Microsoft.EntityFrameworkCore.Storage.RetryLimitExceededException
@@ -95,3 +111,8 @@ static async Task WriteError(HttpContext context, int status, string title)
 }
 
 public partial class Program { }
+
+public sealed class DatabaseUnavailableException : Exception
+{
+    public DatabaseUnavailableException() { }
+}
