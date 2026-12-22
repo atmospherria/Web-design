@@ -6,6 +6,8 @@ The agreed contract is Angular routes `/` and `/projects/:slug` and read-only `/
 
 At initial discovery no runnable frontend or API endpoint implementation was available to QA. Playwright tests are **not executed** and are client-integration tests using stubbed HTTP, not backend integration tests. A stubbed 404/503 is not proof that the API itself emits those statuses or excludes unpublished data.
 
+Subsequently, `backend/Program.cs`, `backend/PortfolioReader.cs`, `tests/backend/ApiTests.cs`, and `tests/backend/Portfolio.Tests.csproj` appeared on the branch. `ApiTests.cs` uses WebApplicationFactory with EF Core InMemory and contains portfolio, publication filtering/detail, sanitized error, URL and slug tests. None has been run or reviewed for SQL-provider behavior.
+
 ## Execution prerequisites
 
 - Node.js compatible with Playwright 1.51.1 and npm; browser and operating-system prerequisites for the selected engine.
@@ -36,14 +38,14 @@ For all configured browsers: `npx playwright install chromium firefox webkit` th
 | P1 | Nullable project fields | Null live/source URLs produce no external link | Stubbed client / not run; null description case still needed |
 | P1 | Keyboard | Project link is tabbable, visibly outlined or shadowed, and Enter navigates | Stubbed client / not run; actual indicator contrast requires manual review |
 | P1 | Reduced motion | No substantial animations running immediately after load with reduced motion | Stubbed client / not run; interaction-triggered motion needs manual review |
-| P1 | API contract | JSON fields and types, list/detail parity, unpublished/missing/invalid 404 and dependency 503 | Backend integration / not implemented; controlled dependency required, no SQL |
+| P1 | API contract | JSON fields and types, list/detail parity, unpublished/missing/invalid 404 and dependency 503 | Existing backend integration tests / not run; coverage and provider-specific behavior incomplete |
 | P1 | Data safety | Publication rules, malformed slugs, response data leakage | Backend integration/security review / not implemented |
 | P2 | Compatibility | Chromium, Firefox, WebKit, narrow/wide viewport, direct refresh and navigation history | Browser / configured engines not run; responsive and history cases pending |
 | P2 | Accessibility | Screen-reader names, headings, contrast, focus visibility, reduced-motion interactions | Manual and accessibility tooling / not run |
 
 ## Additional test design
 
-1. Test the actual API HTTP pipeline with a controlled injected repository: published demo, published non-demo, unpublished project, missing slug, invalid slug, and repository exceptions. Check status and JSON property types including nulls and arrays, no unpublished fields in list or detail, and no internal errors leaked on 503. This requires a backend test seam and dependencies; do not claim SQL behavior is verified by an in-memory substitute.
+1. Expand and run the existing API HTTP pipeline tests with the in-memory provider, and review remaining gaps: published demo, published non-demo, unpublished project, missing slug, invalid slug, and repository exceptions. Check status and JSON property types including nulls and arrays, no unpublished fields in list or detail, and no internal errors leaked on 503. Do not claim SQL behavior is verified by an in-memory substitute.
 2. Add client cases for non-demo without the fictional label, null description, supplied contact and safe URLs, empty lists, projects-list 503, recovery/retry if supported, unsafe URL schemes, malformed data and profile safe-text rendering. Agree empty/error copy with the frontend team.
 3. Perform manual keyboard focus contrast/visibility and reduced-motion checks across interactive elements; an outline or box shadow alone does not prove visibility. Check motion after interaction as well as load. Inspect responsive layout and accessible names at mobile and desktop sizes.
 4. Real database constraints, transactions and provider-specific querying remain out of scope unless separately authorized in an isolated environment. No load, endurance or penetration measurements have been made.
