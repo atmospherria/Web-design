@@ -102,6 +102,14 @@ BEGIN
             (SELECT COUNT_BIG(*) FROM [portfolio_demo].[Profile] WHERE [Id] <> 1) AS [InvalidProfileIds],
             (SELECT COUNT_BIG(*) FROM [portfolio_demo].[Experience] WHERE [EndDate] < [StartDate]) AS [InvalidExperienceDates],
             (SELECT COUNT_BIG(*) FROM [portfolio_demo].[Project] WHERE DATALENGTH([Description]) > 20000) AS [OversizeDescriptions],
+            (SELECT COUNT_BIG(*) FROM [portfolio_demo].[Project]
+             WHERE [Slug] IS NULL
+                OR DATALENGTH([Slug]) NOT BETWEEN 1 AND 120
+                OR DATALENGTH([Slug]) <> LEN([Slug])
+                OR [Slug] COLLATE Latin1_General_100_BIN2 LIKE ''%[^a-z0-9-]%'' COLLATE Latin1_General_100_BIN2
+                OR [Slug] COLLATE Latin1_General_100_BIN2 NOT LIKE ''[a-z0-9]%'' COLLATE Latin1_General_100_BIN2
+                OR [Slug] COLLATE Latin1_General_100_BIN2 NOT LIKE ''%[a-z0-9]'' COLLATE Latin1_General_100_BIN2
+                OR [Slug] COLLATE Latin1_General_100_BIN2 LIKE ''%--%'' COLLATE Latin1_General_100_BIN2) AS [InvalidCanonicalSlugs],
             (SELECT COUNT_BIG(*) FROM [portfolio_demo].[ProjectTechnology] AS pt
              WHERE NOT EXISTS (SELECT 1 FROM [portfolio_demo].[Project] AS p WHERE p.[Id] = pt.[ProjectId])) AS [OrphanTechnologies],
             (SELECT COUNT_BIG(*) FROM [portfolio_demo].[Project] WHERE [IsDemo] = 1 AND [IsPublished] = 1) AS [PublishedDemoProjects];
