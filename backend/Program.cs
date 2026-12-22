@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Portfolio.Api;
 
@@ -13,8 +14,12 @@ app.Use(async (context, next) =>
     try
     {
         await next(context);
-        if (context.Response.StatusCode == 404 && !context.Response.HasStarted)
-            await WriteError(context, 404, "Not Found");
+        if (context.Response.StatusCode >= 400 && !context.Response.HasStarted)
+        {
+            var status = context.Response.StatusCode;
+            var title = ReasonPhrases.GetReasonPhrase(status);
+            await WriteError(context, status, string.IsNullOrEmpty(title) ? "Error" : title);
+        }
     }
     catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested) { }
     catch (Exception)
