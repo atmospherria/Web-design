@@ -30,7 +30,9 @@ JOIN sys.identity_columns AS ic ON ic.[object_id] = t.[object_id]
 WHERE t.[schema_id] = SCHEMA_ID(N'portfolio_demo')
 ORDER BY t.[name], ic.[column_id];
 
+-- Filtered unique indexes do not enforce uniqueness across all rows; baseline indexes must be unfiltered.
 SELECT t.[name] AS [TableName], i.[name] AS [IndexName], i.[is_primary_key], i.[is_unique],
+       i.[type_desc], i.[has_filter], i.[filter_definition],
        i.[is_disabled], ic.[key_ordinal], c.[name] AS [ColumnName]
 FROM sys.tables AS t
 JOIN sys.indexes AS i ON i.[object_id] = t.[object_id]
