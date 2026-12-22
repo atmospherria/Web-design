@@ -6,7 +6,7 @@ namespace Portfolio.Api;
 
 public static partial class PublicContent
 {
-    [GeneratedRegex("^[a-z0-9]+(?:-[a-z0-9]+)*$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z", RegexOptions.CultureInvariant)]
     private static partial Regex SlugPattern();
     public static bool ValidSlug(string? value) => value is { Length: > 0 and <= 120 } && SlugPattern().IsMatch(value);
     public static bool HttpsUrl(string? value) => value is { Length: > 0 and <= 2048 }
