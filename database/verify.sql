@@ -104,7 +104,20 @@ BEGIN
             (SELECT COUNT_BIG(*) FROM [portfolio_demo].[Project] WHERE DATALENGTH([Description]) > 20000) AS [OversizeDescriptions],
             (SELECT COUNT_BIG(*) FROM [portfolio_demo].[ProjectTechnology] AS pt
              WHERE NOT EXISTS (SELECT 1 FROM [portfolio_demo].[Project] AS p WHERE p.[Id] = pt.[ProjectId])) AS [OrphanTechnologies],
-            (SELECT COUNT_BIG(*) FROM [portfolio_demo].[Project] WHERE [IsDemo] = 1 AND [IsPublished] = 1) AS [PublishedDemoProjects];';
+            (SELECT COUNT_BIG(*) FROM [portfolio_demo].[Project] WHERE [IsDemo] = 1 AND [IsPublished] = 1) AS [PublishedDemoProjects];
+
+        -- Seed-specific informational checks, not a public-content certification; meaningful only when reviewing the shipped demo dataset.
+        SELECT
+            (SELECT COUNT_BIG(*) FROM [portfolio_demo].[Profile]
+             WHERE [Id] <> 1 OR [DisplayName] IS NULL
+                OR CONVERT(nvarchar(max), [DisplayName]) COLLATE Latin1_General_100_BIN2 <> N''Viktoriia Safonova (Piankova)''
+                OR DATALENGTH(CONVERT(nvarchar(max), [DisplayName])) <> DATALENGTH(N''Viktoriia Safonova (Piankova)'')
+                OR [Headline] IS NOT NULL OR [Bio] IS NOT NULL OR [ContactEmail] IS NOT NULL) AS [DemoProfileMismatchCount],
+            (SELECT COUNT_BIG(*) FROM [portfolio_demo].[Project]
+             WHERE [IsDemo] <> 1 OR [Title] IS NULL
+                OR LEFT(CONVERT(nvarchar(max), [Title]), 6) COLLATE Latin1_General_100_BIN2 <> N''Demo: ''
+                OR DATALENGTH(LEFT(CONVERT(nvarchar(max), [Title]), 6)) <> DATALENGTH(N''Demo: '')
+                OR [LiveUrl] IS NOT NULL OR [SourceUrl] IS NOT NULL) AS [DemoProjectMismatchCount];';
 END
 ELSE
     PRINT 'Data inspection skipped: one or more portfolio tables are missing.';
