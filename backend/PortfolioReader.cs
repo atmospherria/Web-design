@@ -4,6 +4,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Portfolio.Api;
 
+public sealed class InvalidPublicContentException : InvalidOperationException
+{
+    public InvalidPublicContentException() : base("Invalid public content.") { }
+}
+
 public static partial class PublicContent
 {
     [GeneratedRegex("\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z", RegexOptions.CultureInvariant)]
@@ -25,7 +30,7 @@ public static partial class PublicContent
     }
     public static void Require(bool valid)
     {
-        if (!valid) throw new InvalidOperationException("Invalid public content.");
+        if (!valid) throw new InvalidPublicContentException();
     }
 }
 
