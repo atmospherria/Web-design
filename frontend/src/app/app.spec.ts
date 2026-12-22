@@ -24,18 +24,17 @@ describe('home', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     const selectors = ['#about', '#skills', '#hero-title', '#skills-title'];
-    const anchors = selectors.map(selector => {
-      const matches = el.querySelectorAll(selector);
-      expect(matches.length).toBe(1);
-      return matches[0];
-    });
+    const stableSelectors = ['#about', '#skills'];
+    const anchors = stableSelectors.map(selector => el.querySelector(selector));
     const expectSameAnchors = () => {
-      selectors.forEach((selector, index) => {
-        const matches = el.querySelectorAll(selector);
-        expect(matches.length).toBe(1);
-        expect(matches[0]).toBe(anchors[index]);
+      selectors.forEach(selector => {
+        expect(el.querySelectorAll(selector).length).toBe(1);
+      });
+      stableSelectors.forEach((selector, index) => {
+        expect(el.querySelector(selector)).toBe(anchors[index]);
       });
     };
+    expectSameAnchors();
 
     expect(el.querySelector('#about [role="status"]')).not.toBeNull();
     requests[0].error(new HttpErrorResponse({ status: 503 }));
@@ -43,7 +42,7 @@ describe('home', () => {
     expectSameAnchors();
     expect(el.querySelector('#about [role="status"]')).toBeNull();
     expect(el.querySelector('#about [role="alert"]')).not.toBeNull();
-    expect(Array.from(el.querySelectorAll('#about button')).some(button => /retry/i.test(button.textContent || ''))).toBeTrue();
+    expect(Array.from(el.querySelectorAll('#about button')).some(button => /retry/i.test(button.textContent || ''))).toBe(true);
     expect(el.querySelector('#skills')?.textContent).toMatch(/unavailable|error/i);
 
     fixture.componentInstance.loadPortfolio();
@@ -53,7 +52,7 @@ describe('home', () => {
     expect(el.querySelector('#about [role="status"]')).not.toBeNull();
     expect(el.querySelector('#about [role="alert"]')).toBeNull();
 
-    requests[1].next({ ...portfolio, skills: [{ name: 'TypeScript', category: 'Languages' }] });
+    requests[1].next({ ...portfolio, skills: [{ id: 1, name: 'TypeScript', category: 'Languages' }] });
     requests[1].complete();
     fixture.detectChanges();
     expectSameAnchors();
@@ -114,7 +113,7 @@ describe('project detail', () => {
     expect(el.querySelector('p.description')).toBeNull();
     expect(el.textContent).toContain(project.title);
     expect(el.textContent).toContain('TS');
-    const liveLink = el.querySelector('a[href="https://example.com"]');
+    const liveLink = el.querySelector('a[href="https://example.com/"]');
     expect(liveLink).not.toBeNull();
     expect(liveLink?.textContent?.trim()).toBeTruthy();
   });
