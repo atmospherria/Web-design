@@ -1,8 +1,10 @@
-using Microsoft.AspNetCore.WebUtilities;
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using Portfolio.Api;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Logging.AddFilter("Microsoft.EntityFrameworkCore.Database", LogLevel.None);
+builder.Logging.AddFilter("Microsoft.EntityFrameworkCore.Query", LogLevel.None);
 builder.Services.AddDbContext<PortfolioDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Portfolio"),
         sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "portfolio_demo")));
@@ -11,22 +13,46 @@ builder.Services.AddScoped<PortfolioReader>();
 var app = builder.Build();
 app.Use(async (context, next) =>
 {
+    if (context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.OnStarting(() =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            return Task.CompletedTask;
+        });
+    }
+
+    await next(context);
+});
+
+app.Use(async (context, next) =>
+{
     try
     {
         await next(context);
         if (context.Response.StatusCode >= 400 && !context.Response.HasStarted)
         {
             var status = context.Response.StatusCode;
-            var title = ReasonPhrases.GetReasonPhrase(status);
-            await WriteError(context, status, string.IsNullOrEmpty(title) ? "Error" : title);
+            var title = status switch
+            {
+                404 => "Not found",
+                405 => "Method not allowed",
+                500 => "Internal server error",
+                503 => "Service unavailable",
+                _ => "Error"
+            };
+            await WriteError(context, status, title);
         }
     }
     catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested) { }
-    catch (Exception)
+    catch (Exception ex)
     {
+        var status = IsKnownFailure(ex) ? 503 : 500;
+        app.Logger.LogError("Request failed with status {StatusCode} and trace ID {TraceId}",
+            status, context.TraceIdentifier);
         if (context.Response.HasStarted) throw;
         context.Response.Clear();
-        await WriteError(context, 503, "Service Unavailable");
+        await WriteError(context, status, status == 503 ? "Service unavailable" : "Internal server error");
     }
 });
 
@@ -44,6 +70,21 @@ api.MapGet("/projects/{slug}", async (string slug, PortfolioReader reader, Cance
 });
 
 app.Run();
+
+static bool IsKnownFailure(Exception exception)
+{
+    for (Exception? current = exception; current is not null; current = current.InnerException)
+    {
+        if (current is InvalidPublicContentException
+            or DbException
+            or DbUpdateException
+            or Microsoft.EntityFrameworkCore.Storage.RetryLimitExceededException
+            or TimeoutException)
+            return true;
+    }
+
+    return false;
+}
 
 static async Task WriteError(HttpContext context, int status, string title)
 {
