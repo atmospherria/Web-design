@@ -12,6 +12,21 @@ END;
 
 SET XACT_ABORT ON;
 
+-- In a dedicated session, an authorized operator must independently verify a disposable target.
+-- Only after verification, edit BOTH values below to name and explicitly confirm that target.
+DECLARE @ExpectedDatabase sysname = NULL;
+DECLARE @ConfirmDisposableDatabase bit = 0;
+
+IF @ExpectedDatabase IS NULL
+    OR @ConfirmDisposableDatabase IS NULL
+    OR @ConfirmDisposableDatabase <> 1
+    OR DB_NAME() IS NULL
+    OR DB_NAME() COLLATE Latin1_General_100_BIN2 <> @ExpectedDatabase COLLATE Latin1_General_100_BIN2
+    OR DATALENGTH(DB_NAME()) <> DATALENGTH(@ExpectedDatabase)
+    OR DB_ID() IS NULL
+    OR DB_ID() <= 4
+    THROW 51005, 'Target database mismatch or missing explicit disposable database confirmation.', 1;
+
 IF ISNULL(HAS_PERMS_BY_NAME(DB_NAME(), 'DATABASE', 'VIEW DEFINITION'), 0) <> 1
     THROW 51003, 'Database VIEW DEFINITION permission is required for baseline preflight.', 1;
 
