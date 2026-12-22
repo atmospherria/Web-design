@@ -23,6 +23,13 @@ LEFT JOIN sys.default_constraints AS dc ON dc.[object_id] = c.[default_object_id
 WHERE t.[schema_id] = SCHEMA_ID(N'portfolio_demo')
 ORDER BY t.[name], c.[column_id];
 
+SELECT t.[name] AS [TableName], ic.[name] AS [ColumnName],
+       ic.[seed_value], ic.[increment_value]
+FROM sys.tables AS t
+JOIN sys.identity_columns AS ic ON ic.[object_id] = t.[object_id]
+WHERE t.[schema_id] = SCHEMA_ID(N'portfolio_demo')
+ORDER BY t.[name], ic.[column_id];
+
 SELECT t.[name] AS [TableName], i.[name] AS [IndexName], i.[is_primary_key], i.[is_unique],
        i.[is_disabled], ic.[key_ordinal], c.[name] AS [ColumnName]
 FROM sys.tables AS t
@@ -57,6 +64,15 @@ FROM sys.tables AS t
 JOIN sys.triggers AS tr ON tr.[parent_id] = t.[object_id] AND tr.[parent_class] = 1
 WHERE t.[schema_id] = SCHEMA_ID(N'portfolio_demo')
 ORDER BY t.[name], tr.[name];
+
+-- Even disabled policy predicates cause seed refusal; row counts may be filtered.
+SELECT t.[name] AS [TableName], sp.[name] AS [PolicyName], sp.[is_enabled],
+       pred.[predicate_type_desc], pred.[operation_desc], pred.[predicate_definition]
+FROM sys.security_predicates AS pred
+JOIN sys.security_policies AS sp ON sp.[object_id] = pred.[object_id]
+JOIN sys.tables AS t ON t.[object_id] = pred.[target_object_id]
+WHERE t.[schema_id] = SCHEMA_ID(N'portfolio_demo')
+ORDER BY t.[name], sp.[name], pred.[security_predicate_id];
 
 -- Enabled database-level DDL triggers may have side effects requiring operator review.
 SELECT tr.[name] AS [TriggerName], tr.[is_disabled]
