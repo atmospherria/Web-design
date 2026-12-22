@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
@@ -61,6 +62,15 @@ public sealed class ErrorContractTests
                     services.AddScoped<PortfolioReader>(_ => throw failure);
                 }
             });
+        }
+    }
+
+    private sealed class ConfigApp(string connectionString) : WebApplicationFactory<Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
+                new Dictionary<string, string?> { ["ConnectionStrings:Portfolio"] = connectionString }));
         }
     }
 
@@ -131,6 +141,24 @@ public sealed class ErrorContractTests
         var traceId = await AssertError(response, HttpStatusCode.ServiceUnavailable, "Service unavailable");
         Assert.Contains(app.Logs.Entries, entry => entry.Message.Contains(traceId) && entry.Message.Contains("503"));
         Assert.DoesNotContain(app.Logs.Entries, entry => entry.Message.Contains(Secret) || entry.Exception is not null);
+    }
+
+    [Fact]
+    public async Task Malformed_connection_string_is_sanitized_503()
+    {
+        using var app = new ConfigApp("Password=connection-password-and-private-content-sentinel;DefinitelyInvalidKey=value");
+        using var client = app.CreateClient();
+        using var response = await client.GetAsync("/api/v1/profile");
+        await AssertError(response, HttpStatusCode.ServiceUnavailable, "Service unavailable");
+    }
+
+    [Fact]
+    public async Task Wrapped_database_exception_is_503()
+    {
+        using var app = new App(new InvalidOperationException(Secret, new FakeDatabaseException()));
+        using var client = app.CreateClient();
+        using var response = await client.GetAsync("/api/v1/profile");
+        await AssertError(response, HttpStatusCode.ServiceUnavailable, "Service unavailable");
     }
 
     [Fact]
