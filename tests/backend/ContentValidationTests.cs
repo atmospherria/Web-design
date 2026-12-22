@@ -79,8 +79,8 @@ public sealed class ContentValidationTests
         }
         else
         {
-            await Assert.ThrowsAsync<InvalidOperationException>(() => reader.Projects(CancellationToken.None));
-            await Assert.ThrowsAsync<InvalidOperationException>(() => reader.Project("demo", CancellationToken.None));
+            await Assert.ThrowsAsync<InvalidPublicContentException>(() => reader.Projects(CancellationToken.None));
+            await Assert.ThrowsAsync<InvalidPublicContentException>(() => reader.Project("demo", CancellationToken.None));
         }
     }
 
@@ -97,6 +97,6 @@ public sealed class ContentValidationTests
         await db.SaveChangesAsync();
         var reader = new PortfolioReader(db);
         if (valid) Assert.Single(await reader.Experience(CancellationToken.None));
-        else await Assert.ThrowsAsync<InvalidOperationException>(() => reader.Experience(CancellationToken.None));
+        else await Assert.ThrowsAsync<InvalidPublicContentException>(() => reader.Experience(CancellationToken.None));
     }
 }
