@@ -8,6 +8,8 @@ public static partial class PublicContent
 {
     [GeneratedRegex("\\A[a-z0-9]+(?:-[a-z0-9]+)*\\z", RegexOptions.CultureInvariant)]
     private static partial Regex SlugPattern();
+    [GeneratedRegex(@"\A[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,}\z", RegexOptions.CultureInvariant)]
+    private static partial Regex EmailPattern();
     public static bool ValidSlug(string? value) => value is { Length: > 0 and <= 120 } && SlugPattern().IsMatch(value);
     public static bool HttpsUrl(string? value) => value is { Length: > 0 and <= 2048 }
         && value == value.Trim() && !value.Any(char.IsControl) && !value.Contains('\\')
@@ -18,7 +20,7 @@ public static partial class PublicContent
     public static bool Email(string? value)
     {
         if (value is null) return true;
-        if (!Required(value, 254) || value != value.Trim() || value.Any(char.IsControl)) return false;
+        if (!Required(value, 254) || value != value.Trim() || value.Any(char.IsControl) || !EmailPattern().IsMatch(value)) return false;
         return MailAddress.TryCreate(value, out var address) && address.Address == value;
     }
     public static void Require(bool valid)
@@ -88,7 +90,7 @@ public sealed class PortfolioReader(PortfolioDbContext db)
     private static void ValidateProject(Project x)
     {
         PublicContent.Require(PublicContent.ValidSlug(x.Slug) && PublicContent.Required(x.Title, 150)
-            && PublicContent.Required(x.Summary, 300) && (x.Description is null || !string.IsNullOrWhiteSpace(x.Description))
+            && PublicContent.Required(x.Summary, 300) && PublicContent.Optional(x.Description, 10000)
             && (x.LiveUrl is null || PublicContent.HttpsUrl(x.LiveUrl)) && (x.SourceUrl is null || PublicContent.HttpsUrl(x.SourceUrl))
             && x.Technologies.All(t => PublicContent.Required(t.Name, 80)));
     }
