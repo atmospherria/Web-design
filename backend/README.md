@@ -10,7 +10,7 @@ dotnet build backend/Portfolio.Api.csproj
 dotnet test tests/backend/Portfolio.Tests.csproj
 ```
 
-Tests replace SQL Server with EF's in-memory provider; they do not connect to SQL Server, execute SQL, or validate SQL Server-specific mapping, constraints, collation, migrations, or behavior. Relational integration validation must be separately authorized. To run the API once an independently provisioned database and connection string are available, use `dotnet run --project backend/Portfolio.Api.csproj`; requests will query the configured database.
+In-memory reader tests do not connect to SQL Server or execute SQL; one offline test inspects SQL Server design-time model constraint metadata without connecting. These tests do not verify actual SQL Server constraint enforcement, collation, schema, migrations, or provider behavior; relational integration validation requires separate authorization. To run the API once an independently provisioned database and connection string are available, use `dotnet run --project backend/Portfolio.Api.csproj`; requests will query the configured database.
 
 The accepted slug format is lowercase ASCII alphanumeric groups separated by single hyphens (maximum 120 characters). Required text must be nonblank; optional public text must be null or nonblank. Links and project URLs must be absolute HTTPS URLs without credentials. Experience dates must be ordered. Malformed public records cause 503, rather than exposing partial output. Sort order is stable; experience is newest first.
 
