@@ -29,22 +29,6 @@ IF OBJECT_ID(N'[portfolio_demo].[Project]', N'U') IS NULL
 IF OBJECT_ID(N'[portfolio_demo].[ProjectTechnology]', N'U') IS NULL
     THROW 51023, 'ProjectTechnology is missing or is not a user table.', 1;
 
--- Reject all DML triggers, including disabled ones, on the target tables.
-IF EXISTS (
-    SELECT 1
-    FROM sys.triggers
-    WHERE parent_class = 1
-      AND parent_id IN (
-          OBJECT_ID(N'[portfolio_demo].[Profile]', N'U'),
-          OBJECT_ID(N'[portfolio_demo].[ProfileLink]', N'U'),
-          OBJECT_ID(N'[portfolio_demo].[Skill]', N'U'),
-          OBJECT_ID(N'[portfolio_demo].[Experience]', N'U'),
-          OBJECT_ID(N'[portfolio_demo].[Project]', N'U'),
-          OBJECT_ID(N'[portfolio_demo].[ProjectTechnology]', N'U')
-      )
-)
-    THROW 51024, 'A target table has a DML trigger; seed refused.', 1;
-
 BEGIN TRY
     BEGIN TRANSACTION;
 
@@ -61,6 +45,22 @@ BEGIN TRY
         THROW 51014, 'Project is not empty; seed refused.', 1;
     IF EXISTS (SELECT 1 FROM [portfolio_demo].[ProjectTechnology] WITH (TABLOCKX, HOLDLOCK))
         THROW 51015, 'ProjectTechnology is not empty; seed refused.', 1;
+
+-- Table locks are already held; reject all DML triggers, including disabled ones.
+IF EXISTS (
+    SELECT 1
+    FROM sys.triggers
+    WHERE parent_class = 1
+      AND parent_id IN (
+          OBJECT_ID(N'[portfolio_demo].[Profile]', N'U'),
+          OBJECT_ID(N'[portfolio_demo].[ProfileLink]', N'U'),
+          OBJECT_ID(N'[portfolio_demo].[Skill]', N'U'),
+          OBJECT_ID(N'[portfolio_demo].[Experience]', N'U'),
+          OBJECT_ID(N'[portfolio_demo].[Project]', N'U'),
+          OBJECT_ID(N'[portfolio_demo].[ProjectTechnology]', N'U')
+      )
+)
+    THROW 51024, 'A target table has a DML trigger; seed refused.', 1;
 
     INSERT INTO [portfolio_demo].[Profile] ([Id], [DisplayName], [Headline], [Bio], [ContactEmail])
     VALUES (1, N'Viktoriia Safonova (Piankova)', NULL, NULL, NULL);
