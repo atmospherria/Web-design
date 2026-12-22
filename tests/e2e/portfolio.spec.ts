@@ -14,7 +14,18 @@ type Overrides = {
   projects?: unknown;
   projectsStatus?: number;
   details?: Record<string, { status: number; body: unknown }>;
+  detailGate?: Promise<void>;
 };
+
+function problem(status: number) {
+  const titles: Record<number, string> = {
+    404: 'Not found',
+    405: 'Method not allowed',
+    500: 'Internal server error',
+    503: 'Service unavailable',
+  };
+  return { type: 'about:blank', title: titles[status] ?? 'Error', status, traceId: 'synthetic-trace-id' };
+}
 
 async function stubApi(page: Page, options: Overrides = {}) {
   const origin = new URL(test.info().project.use.baseURL as string).origin;
@@ -22,16 +33,26 @@ async function stubApi(page: Page, options: Overrides = {}) {
     const request = route.request();
     const url = new URL(request.url());
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
-      const json = (status: number, body: unknown) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
-      if (request.method() !== 'GET') return json(405, { error: 'Method not allowed' });
+      const json = (status: number, body?: unknown) => route.fulfill({
+        status,
+        contentType: status >= 400 ? 'application/problem+json' : 'application/json',
+        headers: {
+          'access-control-allow-origin': '*',
+          'cache-control': 'no-store',
+          ...(status === 405 ? { allow: 'GET' } : {}),
+        },
+        body: JSON.stringify(status >= 400 ? problem(status) : body),
+      });
+      if (request.method() !== 'GET') return json(405);
       if (url.pathname === '/api/v1/portfolio') return json(options.portfolioStatus ?? 200, options.portfolio ?? portfolio);
       if (url.pathname === '/api/v1/projects') return json(options.projectsStatus ?? 200, options.projects ?? [project]);
       if (url.pathname.startsWith('/api/v1/projects/')) {
         const slug = url.pathname.slice('/api/v1/projects/'.length);
-        const result = options.details?.[slug] ?? (slug === project.slug ? { status: 200, body: detail } : { status: 404, body: { error: 'Not found' } });
+        const result = options.details?.[slug] ?? (slug === project.slug ? { status: 200, body: detail } : { status: 404, body: problem(404) });
+        await options.detailGate;
         return json(result.status, result.body);
       }
-      return json(503, { error: 'Unexpected API request in test' });
+      return json(503);
     }
     // Do not allow requests to outside services. The local origin is only the frontend server.
     if (url.origin !== origin) return route.abort('blockedbyclient');
@@ -79,14 +100,14 @@ for (const slug of ['missing-project', 'unpublished-project', 'INVALID!']) {
 }
 
 test('shows an error instead of fabricated content when portfolio is unavailable', async ({ page }) => {
-  await stubApi(page, { portfolioStatus: 503, portfolio: { error: 'Unavailable' }, projects: [] });
+  await stubApi(page, { portfolioStatus: 503, projects: [] });
   await page.goto('/');
   await expect(page.getByText(errorMessage).first()).toBeVisible();
   await expect(page.getByText(portfolio.profile.displayName, { exact: true })).toHaveCount(0);
 });
 
 test('shows an error when project details are unavailable', async ({ page }) => {
-  await stubApi(page, { details: { [project.slug]: { status: 503, body: { error: 'Unavailable' } } } });
+  await stubApi(page, { details: { [project.slug]: { status: 503, body: problem(503) } } });
   await page.goto(`/projects/${project.slug}`);
   await expect(page.getByText(errorMessage).first()).toBeVisible();
   await expect(page.getByText(detail.description, { exact: true })).toHaveCount(0);
@@ -119,6 +140,79 @@ test('project link is keyboard reachable with a focus indicator', async ({ page 
   expect((indicator.outlineStyle !== 'none' && indicator.outlineWidth > 0) || indicator.shadow !== 'none', 'Expected an outline or box-shadow focus indicator').toBe(true);
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/projects\/example-demo\/?$/);
+});
+
+for (const section of ['about', 'skills', 'projects', 'contact'] as const) {
+  test(`primary navigation opens ${section} from project details`, async ({ page }) => {
+    await stubApi(page);
+    await page.goto(`/projects/${project.slug}`);
+    await expect(page.getByText(detail.description, { exact: true })).toBeVisible();
+    await page.locator('header').getByRole('navigation').getByRole('link', { name: section, exact: true }).click();
+    await expect(page).toHaveURL(url => url.pathname === '/' && url.hash === `#${section}`);
+    await expect(page.locator(`#${section}`)).toBeInViewport();
+    await expect(page.getByText(portfolio.profile.displayName, { exact: true })).toBeVisible();
+    await expect(page.getByText(project.title, { exact: true }).first()).toBeVisible();
+  });
+}
+
+test('returns to projects while detail is loading', async ({ page }) => {
+  let releaseDetail!: () => void;
+  const detailGate = new Promise<void>(resolve => { releaseDetail = resolve; });
+  try {
+    await stubApi(page, { detailGate });
+    await page.goto(`/projects/${project.slug}`, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Loading project…', { exact: true })).toBeVisible();
+    await page.locator('main a[href="/#projects"]').first().click();
+    await expect(page).toHaveURL(url => url.pathname === '/' && url.hash === '#projects');
+    await expect(page.locator('#projects')).toBeInViewport();
+  } finally {
+    releaseDetail();
+  }
+  await expect(page.getByText(portfolio.profile.displayName, { exact: true })).toBeVisible();
+  await expect(page.getByText(project.title, { exact: true }).first()).toBeVisible();
+});
+
+test('returns to projects from a detail error', async ({ page }) => {
+  await stubApi(page);
+  await page.goto('/projects/missing-project');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await page.locator('main a[href="/#projects"]').first().click();
+  await expect(page).toHaveURL(url => url.pathname === '/' && url.hash === '#projects');
+  await expect(page.locator('#projects')).toBeInViewport();
+  await expect(page.getByText(portfolio.profile.displayName, { exact: true })).toBeVisible();
+  await expect(page.getByText(project.title, { exact: true }).first()).toBeVisible();
+});
+
+test('API errors follow the backend problem response contract', async ({ page }) => {
+  await stubApi(page, { portfolioStatus: 503 });
+  await page.goto('/');
+  const responses = await page.evaluate(async () => {
+    const requests = [
+      { url: '/api/v1/projects/nonexistent', method: 'GET' },
+      { url: '/api/v1/portfolio', method: 'GET' },
+      { url: '/api/v1/projects', method: 'POST' },
+    ];
+    return Promise.all(requests.map(async ({ url, method }) => {
+      const response = await fetch(url, { method });
+      return {
+        status: response.status,
+        contentType: response.headers.get('content-type'),
+        cacheControl: response.headers.get('cache-control'),
+        allow: response.headers.get('allow'),
+        body: await response.json(),
+      };
+    }));
+  });
+
+  for (const [index, status] of [404, 503, 405].entries()) {
+    const response = responses[index];
+    expect(response.status).toBe(status);
+    expect(response.contentType).toMatch(/^application\/problem\+json(?:\s*;|$)/i);
+    expect(response.cacheControl).toBe('no-store');
+    expect(response.body).toEqual(problem(status));
+    expect(response.body.traceId).toBeTruthy();
+    if (status === 405) expect(response.allow).toBe('GET');
+  }
 });
 
 test('does not run substantial animations when reduced motion is requested', async ({ page }) => {
