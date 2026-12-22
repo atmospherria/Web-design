@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink, RouterOutlet, type Routes } from '@angular/router';
-import { switchMap, catchError, of, map, startWith } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { PortfolioApi, errorMessage, safeEmail, safeHttpsUrl, type Portfolio, type Project, type ProjectDetail } from './api';
 
 type State<T> = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; data: T };
@@ -36,7 +36,7 @@ export class AppComponent { readonly menuOpen = signal(false); }
       @else {
         <section class="hero" id="about" aria-labelledby="hero-title">
           <div class="hero-copy"><p class="eyebrow"><span aria-hidden="true">●</span> DIGITAL PORTFOLIO / 01</p>
-            <h1 id="hero-title">{{ state.data.profile.displayName }}<span class="accent">.</span></h1>
+            <h1 id="hero-title"><span>{{ state.data.profile.displayName }}</span><span class="accent">.</span></h1>
             @if (state.data.profile.headline) { <p class="hero-headline">{{ state.data.profile.headline }}</p> }
             @if (state.data.profile.bio) { <p class="intro">{{ state.data.profile.bio }}</p> }
             <div class="actions"><a class="button primary" routerLink="/" fragment="projects">Explore projects <span aria-hidden="true">↗</span></a><a class="button secondary" routerLink="/" fragment="contact">Get in touch <span aria-hidden="true">↗</span></a></div>
@@ -90,24 +90,25 @@ export class HomeComponent {
     @if (state(); as current) {
       @if (current.status === 'loading') { <p role="status">Loading project…</p> }
       @else if (current.status === 'error') { <h1>Project</h1><p role="alert">{{ current.message }}</p><button class="button secondary" type="button" (click)="retry()">Retry project</button> }
-      @else { <article><p class="eyebrow">// PROJECT DETAILS</p>@if (current.data.isDemo) { <p class="demo-badge">Fictional demo</p> }<h1>{{ current.data.title }}<span class="accent">.</span></h1><p class="hero-headline">{{ current.data.summary }}</p><div class="detail-panel"><div class="editor-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>{{ current.data.slug }}.project</span></div><div class="detail-content"><h2>About this project</h2><p class="description">{{ current.data.description }}</p>@if (current.data.technologies.length) { <h2>Technologies</h2><ul class="tags">@for (tech of current.data.technologies; track $index) { <li>{{ tech }}</li> }</ul> }<div class="actions">@if (safeUrl(current.data.liveUrl); as url) { <a class="button primary" [href]="url" target="_blank" rel="noopener noreferrer">Live project ↗</a> }@if (safeUrl(current.data.sourceUrl); as url) { <a class="button secondary" [href]="url" target="_blank" rel="noopener noreferrer">Source code ↗</a> }</div></div></div></article> }
+      @else { <article><p class="eyebrow">// PROJECT DETAILS</p>@if (current.data.isDemo) { <p class="demo-badge">Fictional demo</p> }<h1><span>{{ current.data.title }}</span><span class="accent">.</span></h1><p class="hero-headline">{{ current.data.summary }}</p><div class="detail-panel"><div class="editor-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>{{ current.data.slug }}.project</span></div><div class="detail-content"><h2>About this project</h2><p class="description">{{ current.data.description }}</p>@if (current.data.technologies.length) { <h2>Technologies</h2><ul class="tags">@for (tech of current.data.technologies; track $index) { <li>{{ tech }}</li> }</ul> }<div class="actions">@if (safeUrl(current.data.liveUrl); as url) { <a class="button primary" [href]="url" target="_blank" rel="noopener noreferrer">Live project ↗</a> }@if (safeUrl(current.data.sourceUrl); as url) { <a class="button secondary" [href]="url" target="_blank" rel="noopener noreferrer">Source code ↗</a> }</div></div></div></article> }
     }</div>`
 })
 export class ProjectDetailComponent {
   private readonly api = inject(PortfolioApi);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly refresh = signal(0);
+  private request?: Subscription;
   private slug = '';
   readonly state = signal<State<ProjectDetail>>({ status: 'loading' });
   readonly safeUrl = safeHttpsUrl;
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => { this.slug = params.get('slug') ?? ''; this.load(); });
   }
-  retry(): void { this.refresh.update(value => value + 1); this.load(); }
+  retry(): void { this.load(); }
   private load(): void {
+    this.request?.unsubscribe();
     this.state.set({ status: 'loading' });
-    this.api.project(this.slug).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: data => this.state.set({ status: 'ready', data }), error: err => this.state.set({ status: 'error', message: errorMessage(err, 'Project') }) });
+    this.request = this.api.project(this.slug).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: data => this.state.set({ status: 'ready', data }), error: err => this.state.set({ status: 'error', message: errorMessage(err, 'Project') }) });
   }
 }
 
