@@ -93,14 +93,13 @@ BEGIN TRY
     FROM [portfolio_demo].[Project] AS p WITH (UPDLOCK, HOLDLOCK)
     WHERE p.[Slug] = @Slug OR p.[LiveUrl] = @LiveUrl;
 
-    -- If more than one row matches, raise an error.
-    IF EXISTS (
-        SELECT 1
-        FROM [portfolio_demo].[Project]
-        WHERE ([Slug] = @Slug OR [LiveUrl] = @LiveUrl)
-        GROUP BY CASE WHEN [Slug] = @Slug THEN 1 ELSE 0 END, CASE WHEN [LiveUrl] = @LiveUrl THEN 1 ELSE 0 END
-        HAVING COUNT(*) > 1
-    )
+    -- If more than one row matches Slug OR LiveUrl (counted together), raise an error.
+    DECLARE @MatchCount int;
+    SELECT @MatchCount = COUNT(*)
+    FROM [portfolio_demo].[Project]
+    WHERE [Slug] = @Slug OR [LiveUrl] = @LiveUrl;
+
+    IF @MatchCount > 1
         THROW 51057, 'Multiple projects match Slug or LiveUrl; cannot determine unique record to update.', 1;
 
     -- If a match exists but has a different Slug, raise an error.
