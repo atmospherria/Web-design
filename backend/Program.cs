@@ -1,34 +1,53 @@
+
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using Portfolio.Api;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Logging.AddFilter("Microsoft.EntityFrameworkCore.Database", LogLevel.None);
-builder.Logging.AddFilter("Microsoft.EntityFrameworkCore.Query", LogLevel.None);
+
+builder.Logging.AddFilter(
+    "Microsoft.EntityFrameworkCore.Database",
+    LogLevel.None);
+
+builder.Logging.AddFilter(
+    "Microsoft.EntityFrameworkCore.Query",
+    LogLevel.None);
+
 builder.Services.AddDbContext<PortfolioDbContext>(options =>
 {
-    var connectionString = builder.Configuration.GetConnectionString("Portfolio");
+    var connectionString =
+        builder.Configuration.GetConnectionString("Portfolio");
+
     if (string.IsNullOrWhiteSpace(connectionString))
         throw new DatabaseUnavailableException();
 
     try
     {
-        _ = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(connectionString);
+        _ = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(
+            connectionString);
     }
     catch (ArgumentException)
     {
         throw new DatabaseUnavailableException();
     }
 
-    options.UseSqlServer(connectionString,
-        sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "portfolio_demo"));
+    options.UseSqlServer(
+        connectionString,
+        sql => sql.MigrationsHistoryTable(
+            "__EFMigrationsHistory",
+            "portfolio_demo"));
 });
+
 builder.Services.AddScoped<PortfolioReader>();
 
 var app = builder.Build();
+
+// API responses must not be cached.
 app.Use(async (context, next) =>
 {
-    if (context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase))
+    if (context.Request.Path.StartsWithSegments(
+        "/api",
+        StringComparison.OrdinalIgnoreCase))
     {
         context.Response.OnStarting(() =>
         {
@@ -40,70 +59,149 @@ app.Use(async (context, next) =>
     await next(context);
 });
 
+// Centralized exception and HTTP error handling.
 app.Use(async (context, next) =>
 {
     try
     {
         await next(context);
-        if (context.Response.StatusCode >= 400 && !context.Response.HasStarted)
+
+        if (context.Response.StatusCode >= 400 &&
+            !context.Response.HasStarted)
         {
             var status = context.Response.StatusCode;
+
             var title = status switch
             {
+                400 => "Bad request",
+                401 => "Unauthorized",
+                403 => "Forbidden",
                 404 => "Not found",
                 405 => "Method not allowed",
                 500 => "Internal server error",
                 503 => "Service unavailable",
                 _ => "Error"
             };
+
             await WriteError(context, status, title);
         }
     }
-    catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested) { }
+    catch (OperationCanceledException)
+        when (context.RequestAborted.IsCancellationRequested)
+    {
+        // Client disconnected. No response is necessary.
+    }
     catch (Exception ex)
     {
         var status = IsKnownFailure(ex) ? 503 : 500;
-        app.Logger.LogError("Request failed with status {StatusCode} and trace ID {TraceId}",
-            status, context.TraceIdentifier);
-        if (context.Response.HasStarted) throw;
+
+        if (app.Environment.IsDevelopment())
+        {
+            // Detailed exception is available only in local development.
+            app.Logger.LogError(
+                ex,
+                "Request failed. TraceId: {TraceId}",
+                context.TraceIdentifier);
+        }
+        else
+        {
+            // Never expose exception details in production logs.
+            app.Logger.LogError(
+                "Request failed with status {StatusCode}. TraceId: {TraceId}",
+                status,
+                context.TraceIdentifier);
+        }
+
+        if (context.Response.HasStarted)
+            throw;
+
         context.Response.Clear();
-        await WriteError(context, status, status == 503 ? "Service unavailable" : "Internal server error");
+
+        await WriteError(
+            context,
+            status,
+            status == 503
+                ? "Service unavailable"
+                : "Internal server error");
     }
 });
 
+// API routes.
 var api = app.MapGroup("/api/v1");
-api.MapGet("/portfolio", async (PortfolioReader reader, CancellationToken ct) => Results.Ok(await reader.Portfolio(ct)));
-api.MapGet("/profile", async (PortfolioReader reader, CancellationToken ct) => Results.Ok(await reader.Profile(ct)));
-api.MapGet("/skills", async (PortfolioReader reader, CancellationToken ct) => Results.Ok(await reader.Skills(ct)));
-api.MapGet("/experience", async (PortfolioReader reader, CancellationToken ct) => Results.Ok(await reader.Experience(ct)));
-api.MapGet("/projects", async (PortfolioReader reader, CancellationToken ct) => Results.Ok(await reader.Projects(ct)));
-api.MapGet("/projects/{slug}", async (string slug, HttpContext context, CancellationToken ct) =>
-{
-    if (!PublicContent.ValidSlug(slug)) return (IResult)Results.NotFound();
-    var reader = context.RequestServices.GetRequiredService<PortfolioReader>();
-    var project = await reader.Project(slug, ct);
-    return project is null ? (IResult)Results.NotFound() : Results.Ok(project);
-});
+
+api.MapGet(
+    "/portfolio",
+    async (PortfolioReader reader, CancellationToken ct) =>
+        Results.Ok(await reader.Portfolio(ct)));
+
+api.MapGet(
+    "/profile",
+    async (PortfolioReader reader, CancellationToken ct) =>
+        Results.Ok(await reader.Profile(ct)));
+
+api.MapGet(
+    "/skills",
+    async (PortfolioReader reader, CancellationToken ct) =>
+        Results.Ok(await reader.Skills(ct)));
+
+api.MapGet(
+    "/experience",
+    async (PortfolioReader reader, CancellationToken ct) =>
+        Results.Ok(await reader.Experience(ct)));
+
+api.MapGet(
+    "/projects",
+    async (PortfolioReader reader, CancellationToken ct) =>
+        Results.Ok(await reader.Projects(ct)));
+
+api.MapGet(
+    "/projects/{slug}",
+    async (
+        string slug,
+        HttpContext context,
+        CancellationToken ct) =>
+    {
+        if (!PublicContent.ValidSlug(slug))
+            return (IResult)Results.NotFound();
+
+        var reader =
+            context.RequestServices.GetRequiredService<PortfolioReader>();
+
+        var project = await reader.Project(slug, ct);
+
+        return project is null
+            ? (IResult)Results.NotFound()
+            : Results.Ok(project);
+    });
 
 app.Run();
 
 static bool IsKnownFailure(Exception exception)
 {
-    for (Exception? current = exception; current is not null; current = current.InnerException)
+    for (
+        Exception? current = exception;
+        current is not null;
+        current = current.InnerException)
     {
-        if (current is InvalidPublicContentException
-            or DatabaseUnavailableException
-            or DbException
-            or DbUpdateException
-            or Microsoft.EntityFrameworkCore.Storage.RetryLimitExceededException
-            or TimeoutException)
+        if (current is
+            InvalidPublicContentException or
+            DatabaseUnavailableException or
+            DbException or
+            DbUpdateException or
+            Microsoft.EntityFrameworkCore.Storage.RetryLimitExceededException or
+            TimeoutException)
+        {
             return true;
+        }
     }
 
     return false;
 }
 
-static async Task WriteError(HttpContext context, int status, string title)
+static async Task WriteError(
+    HttpContext context,
+    int status,
+    string title)
 {
     context.Response.StatusCode = status;
     context.Response.ContentType = "application/problem+json";
@@ -117,7 +215,6 @@ static async Task WriteError(HttpContext context, int status, string title)
             traceId = context.TraceIdentifier
         });
 }
-
 
 public partial class Program { }
 
