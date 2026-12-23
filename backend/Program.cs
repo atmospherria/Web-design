@@ -107,9 +107,17 @@ static async Task WriteError(HttpContext context, int status, string title)
 {
     context.Response.StatusCode = status;
     context.Response.ContentType = "application/problem+json";
-    await context.Response.WriteAsJsonAsync(new { type = "about:blank", title, status, traceId = context.TraceIdentifier },
-        contentType: "application/problem+json");
+
+    await context.Response.WriteAsJsonAsync(
+        new
+        {
+            type = "about:blank",
+            title,
+            status,
+            traceId = context.TraceIdentifier
+        });
 }
+
 
 public partial class Program { }
 
