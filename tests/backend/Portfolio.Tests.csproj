@@ -14,4 +14,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.1" />
   </ItemGroup>
   <ItemGroup><ProjectReference Include="../../backend/Portfolio.Api.csproj" /></ItemGroup>
+  <ItemGroup>
+    <None Include="../../backend/appsettings.json" Link="TestData/backend/appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
