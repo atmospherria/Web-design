@@ -16,7 +16,6 @@
             "tsConfig": "tsconfig.app.json",
             "styles": ["src/styles.scss"],
             "assets": [
-              "src/assets",
               {
                 "glob": "**/*.svg",
                 "input": "src/assets/portfolio/svg",
