@@ -6,7 +6,7 @@ This directory contains all visual assets for the CyberCode Portfolio interface.
 
 ```
 portfolio/
-├── devices/          # Device mockups (laptop, tablet, phone)
+├── devices/          # Device mockups (laptop, tablet, phone) showing portfolio screens
 ├── decorative/       # Floating windows, code panels, backgrounds
 ├── icons/            # Feature icons and logo badge
 ├── projects/         # Generic project placeholder visuals
@@ -15,58 +15,176 @@ portfolio/
 
 ## Asset Inventory
 
-### Devices
-- `laptop-mockup.png` - Perspective laptop with mint edge lighting
-- `tablet-mockup.png` - Tablet showing portfolio interface
-- `phone-mockup.png` - Mobile device mockup
+### Devices (portfolio/devices/)
+Responsive device mockups displaying the portfolio interface with the slogan "Build. Innovate. Inspire."
 
-### Decorative
-- `terminal-window.png` - Semi-transparent floating terminal
-- `about-syntax-panel.png` - About() code syntax panel
+- `laptop-mockup.png` - Main hero laptop showing portfolio homepage with mint edge lighting
+- `tablet-mockup.png` - Tablet displaying responsive portfolio layout
+- `phone-mockup.png` - Mobile device showing mobile-optimized portfolio view
+
+**Usage:**
+```html
+<img src="assets/portfolio/devices/laptop-mockup.png" 
+     alt="Portfolio displayed on laptop showing Build. Innovate. Inspire." 
+     loading="lazy">
+```
+
+### Decorative (portfolio/decorative/)
+- `terminal-window.png` - Semi-transparent floating terminal window
+- `about-syntax-panel.png` - About() code syntax panel decoration
 - `logo-badge.png` - Square neon outline logo with </>
-- `network-texture.png` - Tileable code/network background
+- `network-texture.png` - Tileable code/network background pattern
 
-### Icons
-- `feature-icons.png` - Four feature icons (lightning, shield, stack, people)
-- Individual SVG versions in svg/ directory
+**Usage:**
+```html
+<!-- Decorative elements should be hidden from screen readers -->
+<img src="assets/portfolio/decorative/terminal-window.png" 
+     aria-hidden="true" 
+     alt="">
+```
 
-### Projects
-- `project-placeholder-1.png` - Geometric abstract
-- `project-placeholder-2.png` - Grid pattern
-- `project-placeholder-3.png` - Flowing lines
+### Icons (portfolio/icons/)
+- `feature-icons.png` - Four feature icons sprite (lightning, shield, stack, people)
+- Individual icon files available in SVG format
 
-## Usage Guidelines
+**Usage:**
+```html
+<!-- Icons must have descriptive text labels -->
+<div class="feature">
+  <img src="assets/portfolio/icons/lightning-icon.svg" 
+       aria-hidden="true" 
+       alt="">
+  <span>Fast Performance</span>
+</div>
+```
 
-### Device Mockups
-Use in hero section to showcase responsive design. Laptop is primary hero visual, tablet and phone demonstrate responsive capabilities.
+### Projects (portfolio/projects/)
+- `project-placeholder-1.png` - Geometric abstract pattern
+- `project-placeholder-2.png` - Grid pattern design
+- `project-placeholder-3.png` - Flowing lines composition
 
-### Decorative Elements
-- Terminal window: floating accent near laptop in hero
-- About syntax panel: optional decorative element in about section
-- Logo badge: header branding (can also use CSS/SVG version)
-- Network texture: subtle page background (use sparingly, low opacity)
+**Usage:**
+```html
+<img src="assets/portfolio/projects/project-placeholder-1.png" 
+     alt="Demo project - Fictional showcase">
+<span class="badge">Fictional demo</span>
+```
 
-### Feature Icons
-Inline icons for the four feature items in hero section. Each icon should be ~24-32px in rendered size with emerald accent color.
+### SVG Source Files (portfolio/svg/)
+Editable vector graphics for all icons and logos:
 
-### Project Placeholders
-Use when actual project images are unavailable. Maintain same aspect ratio across all project cards. Always accompany with "Fictional demo" badge.
+- `logo-badge.svg` - Main portfolio logo with </>
+- `lightning-icon.svg` - Performance/speed feature icon
+- `shield-icon.svg` - Security feature icon
+- `stack-icon.svg` - Technology stack feature icon
+- `people-icon.svg` - Collaboration feature icon
+- `terminal-window.svg` - Decorative terminal illustration
+- `about-syntax-panel.svg` - Code syntax decoration
 
-## Accessibility Notes
+## Angular Integration
 
-- All decorative images must have `aria-hidden="true"` or empty alt text
-- Logo badge in header needs appropriate alt text: "Portfolio logo"
-- Feature icons should be accompanied by visible text labels
-- Project images need descriptive alt text when representing real projects
-- Background textures must not interfere with text contrast
+### 1. Configure Assets in angular.json
+```json
+{
+  "assets": [
+    "src/favicon.ico",
+    "src/assets",
+    {
+      "glob": "**/*",
+      "input": "src/assets/portfolio",
+      "output": "/assets/portfolio"
+    }
+  ]
+}
+```
 
-## Performance Considerations
+### 2. Component Usage
+```typescript
+export class HeroComponent {
+  laptopImage = 'assets/portfolio/devices/laptop-mockup.png';
+  logoSvg = 'assets/portfolio/svg/logo-badge.svg';
+}
+```
 
-- Optimize all PNG files before deployment (target <100KB per device mockup)
-- Consider WebP format with PNG fallback for better compression
-- Use CSS background-image for textures to enable lazy loading
-- Implement responsive image srcset for device mockups
-- Consider SVG versions for icons and simple graphics
+### 3. Template Examples
+```html
+<!-- Meaningful image with alt text -->
+<img [src]="laptopImage" 
+     alt="Portfolio homepage on laptop - Build. Innovate. Inspire.">
+
+<!-- Decorative SVG -->
+<img src="assets/portfolio/svg/terminal-window.svg" 
+     aria-hidden="true" 
+     alt="">
+
+<!-- Inline SVG for icons -->
+<svg aria-hidden="true">
+  <use xlink:href="assets/portfolio/svg/lightning-icon.svg#icon"></use>
+</svg>
+```
+
+## Accessibility Guidelines
+
+### Decorative Images
+Images used purely for visual enhancement must be hidden from assistive technologies:
+```html
+<img src="decorative-image.png" aria-hidden="true" alt="">
+```
+
+**Decorative assets include:**
+- Terminal window
+- About syntax panel
+- Network texture
+- Background patterns
+- Floating code snippets
+
+### Meaningful Images
+Images conveying information must have descriptive alt text:
+```html
+<img src="laptop-mockup.png" 
+     alt="Portfolio interface on laptop showing Build. Innovate. Inspire. slogan">
+```
+
+**Meaningful assets include:**
+- Device mockups (show portfolio content)
+- Project screenshots (when real)
+- Logo in header/navigation
+
+### Icon Patterns
+Icons should always be paired with visible text labels and hidden from screen readers:
+```html
+<div class="feature">
+  <img src="shield-icon.svg" aria-hidden="true" alt="">
+  <h3>Secure Development</h3> <!-- This provides context -->
+</div>
+```
+
+## Performance Optimization
+
+### Image Formats
+- **PNG**: Device mockups, decorative panels (optimize to <100KB each)
+- **SVG**: Icons, logos, simple graphics (minify and inline when possible)
+- **WebP**: Consider with PNG fallback for 30-50% size reduction
+
+### Implementation
+```html
+<!-- Responsive images with srcset -->
+<img srcset="laptop-mockup-800w.png 800w,
+             laptop-mockup-1200w.png 1200w,
+             laptop-mockup-1600w.png 1600w"
+     sizes="(max-width: 768px) 90vw, 70vw"
+     src="laptop-mockup-1200w.png"
+     alt="Portfolio on laptop">
+
+<!-- Lazy loading -->
+<img src="project-placeholder.png" loading="lazy" alt="Demo project">
+
+<!-- CSS backgrounds for textures -->
+.hero-section {
+  background-image: url('/assets/portfolio/decorative/network-texture.png');
+  opacity: 0.05;
+}
+```
 
 ## Color Palette Reference
 
@@ -77,14 +195,27 @@ Use when actual project images are unavailable. Maintain same aspect ratio acros
 - Muted: #B8C9C0
 - Border: #547166
 
-## Frontend Integration
+## Detailed Documentation
 
-Frontend Engineer will:
-1. Optimize and convert images as needed
-2. Configure Angular asset paths in angular.json
-3. Implement responsive image loading
-4. Add appropriate ARIA attributes
-5. Integrate with component templates
-6. Test visual rendering across viewports
+For comprehensive integration instructions, file specifications, and detailed usage examples, see:
 
-See docs/visual-handoff.md for complete specifications.
+**[docs/asset-manifest.md](../docs/asset-manifest.md)**
+
+The asset manifest includes:
+- Complete file specifications and dimensions
+- Detailed integration code examples
+- Accessibility implementation patterns
+- Performance optimization strategies
+- Testing and validation guidelines
+- Responsive design considerations
+
+## Quick Reference Checklist
+
+- [ ] All PNGs optimized (<100KB for mockups)
+- [ ] SVGs minified and cleaned
+- [ ] Alt text appropriate for context (descriptive or empty)
+- [ ] `aria-hidden="true"` on decorative elements
+- [ ] Lazy loading enabled on below-fold images
+- [ ] Responsive srcset configured for device mockups
+- [ ] Icons paired with visible text labels
+- [ ] Background textures don't interfere with contrast ratios (WCAG AA: 4.5:1 minimum)
