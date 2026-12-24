@@ -19,7 +19,7 @@ bootstrapApplication(AppComponent, {
       provide: APP_INITIALIZER,
       useFactory: (viewportScroller: ViewportScroller) => {
         return () => {
-          viewportScroller.setOffset([0, 70]);
+          viewportScroller.setOffset([0, 80]);
         };
       },
       deps: [ViewportScroller],
