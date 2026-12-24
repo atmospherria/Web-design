@@ -80,6 +80,33 @@ main:focus-visible {
 }
 
 // =====================
+// View Transitions
+// =====================
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 300ms;
+    animation-timing-function: $ease-standard;
+  }
+  
+  ::view-transition-old(root) {
+    animation-name: fadeOut;
+  }
+  
+  ::view-transition-new(root) {
+    animation-name: fadeIn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+// =====================
 // Sticky Navigation
 // =====================
 
@@ -264,9 +291,10 @@ nav a {
   min-width: 0;
   
   .fadeUp {
-    opacity: 0;
+    opacity: 1;
     
     @media (prefers-reduced-motion: no-preference) {
+      opacity: 0;
       animation: fadeUp 800ms $ease-standard both;
     }
     
@@ -387,6 +415,29 @@ nav a {
   }
 }
 
+// Terminal typing animation
+.terminal-text {
+  display: inline-block;
+  font-family: ui-monospace, 'Cascadia Code', monospace;
+  font-size: .85rem;
+  color: $color-accent;
+  white-space: nowrap;
+  overflow: hidden;
+  border-right: 2px solid $color-accent;
+  
+  @media (prefers-reduced-motion: no-preference) {
+    animation: 
+      typing 3s steps(40, end) 1s both,
+      blink 0.75s step-end infinite;
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    border-right: none;
+    white-space: normal;
+    overflow: visible;
+  }
+}
+
 .stat-tiles {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -444,20 +495,44 @@ nav a {
 
 .cta-section {
   margin-top: 3rem;
-  padding: 2rem;
-  background: linear-gradient(135deg, rgba(64, 230, 154, 0.1), rgba(64, 230, 154, 0.05));
-  border: 1px solid rgba(64, 230, 154, 0.3);
+  padding: 2.5rem 2rem;
+  background: linear-gradient(135deg, rgba(64, 230, 154, 0.12), rgba(64, 230, 154, 0.06));
+  border: 1px solid rgba(64, 230, 154, 0.35);
   border-radius: .6rem;
   text-align: center;
+  position: relative;
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(64, 230, 154, 0.15), transparent 60%);
+    pointer-events: none;
+  }
   
   h3 {
-    font-size: 1.5rem;
-    margin: 0 0 .5rem;
+    font-size: clamp(1.3rem, 3vw, 1.75rem);
+    margin: 0 0 .75rem;
+    color: $color-text;
+    position: relative;
+    z-index: 1;
   }
   
   p {
     color: $color-text-muted;
-    margin: 0 0 1.5rem;
+    margin: 0 0 1.75rem;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .actions {
+    margin-top: 0;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
   }
 }
 
@@ -502,9 +577,10 @@ nav a {
   border: 1px solid #365a49;
   border-radius: .6rem;
   padding: 1.5rem;
-  font-family: ui-monospace, monospace;
+  font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', monospace;
   font-size: .85rem;
-  line-height: 1.6;
+  line-height: 1.7;
+  overflow-x: auto;
   
   .code-line {
     display: block;
@@ -916,7 +992,24 @@ ul {
   text-align: center;
   padding: 4rem 2rem;
   color: $color-text-muted;
-  font-style: italic;
+  font-size: .95rem;
+  line-height: 1.6;
+  background: rgba(53, 90, 73, 0.05);
+  border: 1px dashed #365a49;
+  border-radius: .6rem;
+  
+  p {
+    margin: 0;
+    font-style: normal;
+  }
+  
+  &::before {
+    content: '📭';
+    display: block;
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    opacity: 0.6;
+  }
 }
 
 // =====================
@@ -1158,6 +1251,24 @@ ul {
   }
 }
 
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes float {
   0%, 100% {
     transform: translateY(0);
@@ -1187,26 +1298,53 @@ ul {
   }
 }
 
-// Scroll reveal - fallback ensures content is visible
-.reveal {
+@keyframes typing {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes blink {
+  from, to {
+    border-color: transparent;
+  }
+  50% {
+    border-color: $color-accent;
+  }
+}
+
+// Scroll reveal - elements visible by default
+.reveal,
+.reveal-on-scroll {
   opacity: 1;
   
   &.will-reveal {
-    opacity: 0;
+    opacity: 1;
+    
+    @media (prefers-reduced-motion: no-preference) {
+      opacity: 0;
+    }
   }
   
   &.revealed {
+    opacity: 1;
+    
     @media (prefers-reduced-motion: no-preference) {
       animation: fadeUp 600ms $ease-standard both;
     }
     
     @media (prefers-reduced-motion: reduce) {
       opacity: 1;
+      animation: none;
     }
   }
   
   @media (prefers-reduced-motion: reduce) {
     opacity: 1 !important;
+    animation: none !important;
   }
   
   @for $i from 1 through 12 {
@@ -1326,6 +1464,7 @@ ul {
   
   .terminal-float,
   .terminal-window,
+  .terminal-text,
   .stat-tile::before,
   .online-badge::before,
   .skeleton {
@@ -1344,8 +1483,14 @@ ul {
     animation: none !important;
   }
   
-  .reveal.revealed {
+  .reveal.revealed,
+  .reveal-on-scroll.revealed {
     opacity: 1 !important;
+    animation: none !important;
+  }
+  
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
     animation: none !important;
   }
 }
@@ -1382,6 +1527,12 @@ ul {
     animation: float 3s ease-in-out infinite;
   }
   
+  .terminal-text {
+    animation: 
+      typing 3s steps(40, end) 1s both,
+      blink 0.75s step-end infinite;
+  }
+  
   .stat-tile:hover::before {
     animation: glow 2s ease-in-out infinite;
   }
@@ -1398,7 +1549,13 @@ ul {
     animation: fadeUp 800ms $ease-standard both;
   }
   
-  .reveal.revealed {
+  .reveal.revealed,
+  .reveal-on-scroll.revealed {
     animation: fadeUp 600ms $ease-standard both;
+  }
+  
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 300ms;
   }
 }
