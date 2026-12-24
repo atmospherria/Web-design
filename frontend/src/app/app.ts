@@ -302,7 +302,7 @@ export class AppComponent implements OnInit, OnDestroy {
                 </div>
                 <div class="terminal-body">
                   <p><span class="prompt">$</span> cat preview.txt</p>
-                  <p class="output">{{ typedText }}</p>
+                  <p class="output">{{ typedText() }}</p>
                   <p class="output accent">◆</p>
                 </div>
               </div>
@@ -476,6 +476,12 @@ export class AppComponent implements OnInit, OnDestroy {
                     </span>
                     <span>{{ project.slug }}.project</span>
                     <span aria-hidden="true">↗</span>
+                  </div>
+                  <div class="code-snippet-metadata">
+                    <code>slug: "{{ project.slug }}"</code>
+                    @if (project.technologies.length) {
+                      <code>tags: [{{ project.technologies.join(', ') }}]</code>
+                    }
                   </div>
                   <div class="card-body">
                     <p class="card-index">// PROJECT</p>
