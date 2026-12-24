@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <defs>
+    <!-- Fast & Scalable - Lightning Bolt -->
+    <symbol id="icon-lightning" viewBox="0 0 24 24">
+      <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/>
+    </symbol>
+    
+    <!-- Clean & Secure - Shield with Checkmark -->
+    <symbol id="icon-shield" viewBox="0 0 24 24">
+      <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z"/>
+      <polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                points="9,12 11,14 15,10"/>
+    </symbol>
+    
+    <!-- Modern Stack - Layered Squares -->
+    <symbol id="icon-stack" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="2" 
+            fill="none" stroke="currentColor" stroke-width="2"/>
+      <rect x="7" y="7" width="10" height="10" rx="1" 
+            fill="none" stroke="currentColor" stroke-width="2"/>
+      <rect x="10" y="10" width="4" height="4" rx="0.5" 
+            fill="currentColor"/>
+    </symbol>
+    
+    <!-- Client Focused - Two People -->
+    <symbol id="icon-people" viewBox="0 0 24 24">
+      <circle cx="9" cy="7" r="3" 
+              fill="none" stroke="currentColor" stroke-width="2"/>
+      <circle cx="15" cy="7" r="3" 
+              fill="none" stroke="currentColor" stroke-width="2"/>
+      <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            d="M3 21v-2c0-2.21 1.79-4 4-4h4c2.21 0 4 1.79 4 4v2"/>
+      <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            d="M13 21v-2c0-2.21 1.79-4 4-4h2c2.21 0 4 1.79 4 4v2"/>
+    </symbol>
+  </defs>
+</svg>
