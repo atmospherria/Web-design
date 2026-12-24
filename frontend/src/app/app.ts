@@ -124,11 +124,13 @@ export class AppComponent implements OnInit, OnDestroy {
   private destroyRef = inject(DestroyRef);
   private router = inject(Router);
   private viewportScroller = inject(ViewportScroller);
+  private prefersReducedMotion = false;
 
   @ViewChildren('menuToggle') menuToggleQuery!: QueryList<ElementRef<HTMLButtonElement>>;
 
   ngOnInit(): void {
     this.viewportScroller.setOffset([0, 80]);
+    this.prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     this.scrollSub = fromEvent(window, 'scroll')
       .pipe(throttleTime(100), takeUntilDestroyed(this.destroyRef))
@@ -170,16 +172,16 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   navigateToSection(fragment: string): void {
-    if (fragment) {
-      setTimeout(() => {
-        const element = document.getElementById(fragment);
-        if (element) {
-          const y = element.getBoundingClientRect().top + window.pageYOffset - 80;
-          window.scrollTo({ top: y, behavior: 'smooth' });
-        }
-      }, 0);
+    if (!fragment) {
+      if (this.prefersReducedMotion) {
+        window.scrollTo({ top: 0 });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => {
+        this.viewportScroller.scrollToAnchor(fragment);
+      }, 0);
     }
   }
 
@@ -312,7 +314,7 @@ export class AppComponent implements OnInit, OnDestroy {
     </section>
 
     <section class="section about-section" id="about" aria-labelledby="about-title">
-      <div class="section-heading reveal-on-scroll">
+      <div class="section-heading revealed">
         <div>
           <p class="eyebrow">// 01 — OVERVIEW</p>
           <h2 id="about-title">About<span class="accent">.</span></h2>
@@ -321,7 +323,7 @@ export class AppComponent implements OnInit, OnDestroy {
       </div>
       
       @if (portfolioState(); as state) {
-        <div class="stat-tiles reveal-on-scroll">
+        <div class="stat-tiles revealed">
           <div class="stat-tile">
             <div class="stat-value">{{ getSkillsCount(state) }}</div>
             <div class="stat-label">Skills</div>
@@ -339,6 +341,23 @@ export class AppComponent implements OnInit, OnDestroy {
             <div class="stat-label">Links</div>
           </div>
         </div>
+
+        @if (state.status === 'ready') {
+          <div class="detail-panel reveal-on-scroll">
+            <div class="editor-bar">
+              <span class="dots" aria-hidden="true">
+                <i></i><i></i><i></i>
+              </span>
+              <span>profile.json</span>
+            </div>
+            <div class="detail-content code-pane">
+              <pre><code>{{'{'}}"displayName": "{{ state.data.profile.displayName || 'Not set' }}",
+"headline": "{{ state.data.profile.headline || 'Not set' }}",
+"bio": "{{ state.data.profile.bio || 'Not set' }}",
+"contactEmail": "{{ state.data.profile.contactEmail || 'Not set' }}"{{'}'}}</code></pre>
+            </div>
+          </div>
+        }
       }
     </section>
 
@@ -369,39 +388,53 @@ export class AppComponent implements OnInit, OnDestroy {
               }
             </ul>
           } @else {
-            <p class="muted">No skills available yet.</p>
+            <div class="empty-state reveal-on-scroll">
+              <p class="muted">No skills added yet. Check back soon.</p>
+            </div>
           }
         }
       }
     </section>
 
-    @if (portfolioState(); as state) {
-      @if (state.status === 'ready' && state.data.experience.length) {
-        <section class="section" id="experience" aria-labelledby="experience-title">
-          <div class="section-heading reveal-on-scroll">
-            <div>
-              <p class="eyebrow">// 03 — BACKGROUND</p>
-              <h2 id="experience-title">Experience<span class="accent">.</span></h2>
+    <section class="section" id="experience" aria-labelledby="experience-title">
+      <div class="section-heading reveal-on-scroll">
+        <div>
+          <p class="eyebrow">// 03 — BACKGROUND</p>
+          <h2 id="experience-title">Experience<span class="accent">.</span></h2>
+        </div>
+      </div>
+      
+      @if (portfolioState(); as state) {
+        @if (state.status === 'loading') {
+          <p>Loading experience…</p>
+        }
+        @else if (state.status === 'error') {
+          <p>Experience unavailable. Please retry portfolio above.</p>
+        }
+        @else {
+          @if (state.data.experience.length) {
+            <ul class="experience-list reveal-on-scroll">
+              @for (item of state.data.experience; track item.id) {
+                <li>
+                  <div>
+                    <h3>{{ item.roleTitle }}</h3>
+                    <p class="accent">{{ item.company }}</p>
+                  </div>
+                  <div>
+                    <p>{{ item.summary }}</p>
+                    <p class="muted">{{ item.startDate }} — {{ item.endDate || 'Present' }}</p>
+                  </div>
+                </li>
+              }
+            </ul>
+          } @else {
+            <div class="empty-state reveal-on-scroll">
+              <p class="muted">No experience entries added yet. Check back soon.</p>
             </div>
-          </div>
-          
-          <ul class="experience-list reveal-on-scroll">
-            @for (item of state.data.experience; track item.id) {
-              <li>
-                <div>
-                  <h3>{{ item.roleTitle }}</h3>
-                  <p class="accent">{{ item.company }}</p>
-                </div>
-                <div>
-                  <p>{{ item.summary }}</p>
-                  <p class="muted">{{ item.startDate }} — {{ item.endDate || 'Present' }}</p>
-                </div>
-              </li>
-            }
-          </ul>
-        </section>
+          }
+        }
       }
-    }
+    </section>
 
     <section class="section" id="projects" aria-labelledby="projects-title">
       <div class="section-heading reveal-on-scroll">
@@ -446,15 +479,15 @@ export class AppComponent implements OnInit, OnDestroy {
         }
         @else if (!state.data.length) {
           <div class="project-grid">
-            <div class="project-card-skeleton">
+            <div class="project-card-skeleton empty-state">
               <div class="editor-bar">
                 <span class="dots" aria-hidden="true">
                   <i></i><i></i><i></i>
                 </span>
-                <span>Empty</span>
+                <span>projects.json</span>
               </div>
               <div class="card-body">
-                <p class="muted">No projects available yet.</p>
+                <p class="muted">No projects available yet. Check back soon.</p>
               </div>
             </div>
           </div>
@@ -509,9 +542,22 @@ export class AppComponent implements OnInit, OnDestroy {
       }
     </section>
 
+    <section class="section cta-section" id="cta" aria-labelledby="cta-title">
+      <div class="reveal-on-scroll">
+        <p class="eyebrow">// 05 — COLLABORATION</p>
+        <h2 id="cta-title">Let's build together<span class="accent">.</span></h2>
+        <p class="hero-subline">Have a project in mind? Let's discuss how we can bring your vision to life with modern, scalable solutions.</p>
+        <div class="actions">
+          <a class="button primary" routerLink="/" fragment="contact" (click)="scrollToSection('contact')">
+            Start a conversation <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
     <section class="section contact" id="contact" aria-labelledby="contact-title">
       <div class="reveal-on-scroll">
-        <p class="eyebrow">// 05 — CONTACT</p>
+        <p class="eyebrow">// 06 — CONTACT</p>
         <h2 id="contact-title">Get in touch<span class="accent">.</span></h2>
         
         @if (portfolioState(); as state) {
@@ -546,7 +592,9 @@ export class AppComponent implements OnInit, OnDestroy {
 export class HomeComponent implements OnInit, OnDestroy {
   private readonly api = inject(PortfolioApi);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly viewportScroller = inject(ViewportScroller);
   private observer?: IntersectionObserver;
+  private prefersReducedMotion = false;
   
   readonly portfolioState = signal<State<Portfolio>>({ status: 'loading' });
   readonly projectsState = signal<State<Project[]>>({ status: 'loading' });
@@ -559,6 +607,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.setupScrollReveal();
   }
 
@@ -584,11 +633,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   scrollToSection(fragment: string): void {
     setTimeout(() => {
-      const element = document.getElementById(fragment);
-      if (element) {
-        const y = element.getBoundingClientRect().top + window.pageYOffset - 80;
-        window.scrollTo({ top: y, behavior: 'smooth' });
-      }
+      this.viewportScroller.scrollToAnchor(fragment);
     }, 0);
   }
 
@@ -619,8 +664,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   private setupScrollReveal(): void {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
+    if (this.prefersReducedMotion) {
       const elements = document.querySelectorAll('.reveal-on-scroll');
       elements.forEach(el => el.classList.add('revealed'));
       return;
@@ -644,7 +688,9 @@ export class HomeComponent implements OnInit, OnDestroy {
       const elements = document.querySelectorAll('.reveal-on-scroll');
       if (elements.length > 0) {
         elements.forEach(el => {
-          if (!el.classList.contains('revealed')) {
+          el.classList.add('revealed');
+          if (!this.prefersReducedMotion) {
+            el.classList.remove('revealed');
             this.observer?.observe(el);
           }
         });
