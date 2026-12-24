@@ -529,6 +529,10 @@ main:focus-visible {
   height: auto;
   filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.3));
   position: relative;
+  background: linear-gradient(135deg, #0d1814 0%, #101916 100%);
+  border: 1.5px solid rgba(64, 230, 154, 0.98);
+  border-radius: 8px;
+  overflow: hidden;
   
   @media (prefers-reduced-motion: no-preference) {
     animation: float 3s ease-in-out infinite;
@@ -546,6 +550,7 @@ main:focus-visible {
     flex-direction: column;
     padding: 0.625rem;
     pointer-events: none;
+    z-index: 1;
   }
   
   .terminal-header {
