@@ -35,11 +35,28 @@ The SCSS partial is the source for the following provisional values. It emits no
 
 System sans for prose and headings; system monospace for short labels, filenames and code-like ornament. Body `1rem` / `1.6`; small `0.875rem`; heading `clamp(1.75rem, 3vw, 2.75rem)`; hero `clamp(2.5rem, 6vw, 5rem)` with heading line-height `1.1`. Use real text, not text embedded in imagery. Avoid using editor syntax coloring as the sole means of conveying meaning.
 
-Spacing scale in rem: 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6 (`$space-1` through `$space-24` as defined in the partial). Proposed card radius `0.75rem`, small control radius `0.375rem`, pill radius `9999px`; max content width `72rem`; gutters `1rem` mobile and `2rem` at tablet and above. Proposed target size `2.75rem` minimum in both dimensions for controls. Use `box-sizing: border-box` in the application if consistent with its existing reset.
+Spacing scale in rem: 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6 (`$space-1` through `$space-24` as defined in the partial). Proposed card radius `0.75rem`, small control radius `0.375rem`, pill radius `9999px`; max content width `88rem` (note: all older references to 72rem are superseded by this value); gutters `1rem` mobile and `2rem` at tablet and above. Proposed target size `2.75rem` minimum in both dimensions for controls. Use `box-sizing: border-box` in the application if consistent with its existing reset.
 
 ## Page and components
 
-- **Navigation:** recognizable site identity and links to section IDs. Provide a skip link to main content. Use `<nav aria-label="Primary">` and normal links; do not apply menu roles to ordinary navigation. If a compact disclosure is needed, use a real button with `aria-expanded` and `aria-controls`; toggle its controlled navigation, preserve logical focus, and close it after a destination is selected. Do not hide navigation without an available control. Navigation should use sticky positioning behavior as detailed in `visual-handoff.md`.
+- **Navigation:** recognizable site identity and links to section IDs. Provide a skip link to main content. Use `<nav aria-label="Primary">` and normal links; do not apply menu roles to ordinary navigation. If a compact disclosure is needed, use a real button with `aria-expanded` and `aria-controls`; toggle its controlled navigation, preserve logical focus, and close it after a destination is selected. Do not hide navigation without an available control. Navigation should use sticky positioning behavior as detailed in `visual-handoff.md` and the sticky pill navigation specifications below.
+
+### Sticky pill navigation specifications
+
+Navigation transforms from default to compact/sticky state on scroll. Requirements:
+
+- **Default height:** `5rem` (80px); use when scroll position is at or near the top of the page (≤100px).
+- **Compact/sticky height:** `3.5rem` (56px); apply when scroll position exceeds 100px.
+- **Trigger threshold:** scroll > 100px from the top of the viewport.
+- **Background treatment:** `rgba(8, 13, 11, 0.9)` with `backdrop-filter: blur(12px)` to maintain legibility over scrolled content.
+- **Transition timing:** `220ms` for height, background, and all property changes during the state transition.
+- **Navigation items:** Home, About, Skills, Projects, Contact. Each item uses pill-shaped styling with `border-radius: 9999px`.
+- **Item styling:** apply padding and hover/focus states that respect the pill shape; ensure adequate touch target size (minimum `2.75rem`) in both default and compact states.
+- **Positioning:** `position: sticky; top: 0;` with appropriate `z-index` to remain above page content without obscuring essential information.
+- **Accessibility:** maintain focus indicators, keyboard navigation, and screen reader announcements during state changes; avoid relying solely on visual cues for navigation state.
+
+Ensure the sticky navigation does not interfere with skip links, maintains legible contrast against varied content underneath the translucent background, and respects reduced-motion preferences by removing or significantly shortening transition duration under `prefers-reduced-motion: reduce`.
+
 - **Hero:** one H1 identifying the portfolio and a concise introduction. Primary action links to projects; secondary action links to contact. Includes device mockups showcasing work (using assets from `frontend/src/assets/portfolio/`), floating decorative elements, and stat tiles displaying key metrics as specified in the primary specification. Avoid fabricated achievements or metrics.
 - **About:** H2, brief plain-language introduction and optional supporting facts. Use actual approved content when available.
 - **Skills:** H2 and meaningful grouped lists. Use text labels rather than proficiency percentages unless supported by real data.
@@ -51,11 +68,14 @@ Editor styling is a visual metaphor, not a code editor: use readable prose, clea
 
 ## Responsive behavior
 
-These min-width thresholds are provisional and match the partial: mobile below `48rem`, tablet `48rem` to below `64rem`, desktop `64rem` and up. Adapt earlier if content needs it, without horizontal page overflow at 320 CSS pixels or 200% zoom.
+These min-width thresholds are provisional and match the partial: mobile below `48rem`, tablet `48rem` to below `64rem`, desktop `64rem` to below `80rem`, wide screen `80rem` and above. Adapt earlier if content needs it, without horizontal page overflow at 320 CSS pixels or 200% zoom.
 
-- **Mobile:** one column, 1rem gutters, stacked hero actions when needed, cards full width, navigation wraps or uses an accessible disclosure. Keep text, labels and actions visible without hover.
-- **Tablet:** 2rem gutters; use two project columns when cards remain readable, otherwise one; hero and about may split into two columns when content fits.
-- **Desktop:** center content within 72rem, 2rem gutters; use a balanced hero split and up to three project columns when card content fits. Keep reading order identical to DOM order. Avoid fixed card heights that clip translated or enlarged text.
+- **Mobile (below 48rem):** one column, 1rem gutters, stacked hero actions when needed, **1 project column** (cards full width), navigation wraps or uses an accessible disclosure. Keep text, labels and actions visible without hover.
+- **Tablet (48rem to below 64rem):** 2rem gutters; **2 project columns** when cards remain readable; hero and about may split into two columns when content fits.
+- **Desktop (64rem to below 80rem):** center content within 88rem, 2rem gutters; use a balanced hero split and **3 project columns** when card content fits. Keep reading order identical to DOM order. Avoid fixed card heights that clip translated or enlarged text.
+- **Wide screen (80rem and above):** center content within 88rem, 2rem gutters; use a balanced hero split and **4 project columns** when card content fits. Ensure cards remain readable and functional at this column density; prioritize content clarity over maximizing column count. Maintain identical reading order to DOM order and avoid fixed card heights that clip translated or enlarged text.
+
+All older references to max content width of 72rem are superseded by the updated 88rem value.
 
 ## Interactions and states
 
@@ -70,7 +90,19 @@ These min-width thresholds are provisional and match the partial: mobile below `
 
 Target WCAG 2.2 AA where applicable: normal text at least 4.5:1, large text at least 3:1, and necessary control boundaries and focus indicators at least 3:1 against adjacent colors. Validate actual rendered colors, including hover, focus, disabled-context decisions, translucent overlays and gradients; no contrast calculation or compliance test has been performed for these proposed colors. Disabled controls have specific WCAG exceptions, but should remain legible and their purpose understandable. Avoid conveying errors, status or selection by color alone.
 
-**Motion recommendation:** The CyberCode Portfolio specification includes expressive animations to enhance the futuristic interface experience. Hero entrance animations introduce content on page load; scroll-reveal animations progressively disclose sections as the user navigates; ambient effects such as floating, glow, and pulse add subtle life to decorative elements; smooth scrolling provides polished navigation transitions. On hover or keyboard focus, a card border or action may change color over `$duration-fast` (150ms), and an optional small transform may settle over `$duration-standard` (220ms) with `$ease-standard: cubic-bezier(0.2, 0, 0, 1)`. The resting state is fully visible; exit returns to rest with the same timing. Apply the same essential feedback at all viewport sizes without relying on hover. Refer to `visual-handoff.md` for comprehensive animation specifications, timing details, and implementation guidance. Under `prefers-reduced-motion: reduce`, remove movement and nonessential transitions; retain immediate focus, hover and state changes with instant or significantly reduced timing. Prefer transform/opacity where movement is used, avoid permanent `will-change`, and profile actual rendering on representative devices rather than assuming acceleration.
+**Motion recommendation:** The CyberCode Portfolio specification includes expressive animations to enhance the futuristic interface experience. Hero entrance animations introduce content on page load; scroll-reveal animations progressively disclose sections as the user navigates; ambient effects such as floating, glow, and pulse add subtle life to decorative elements; smooth scrolling provides polished navigation transitions. On hover or keyboard focus, a card border or action may change color over `$duration-fast` (150ms), and an optional small transform may settle over `$duration-standard` (220ms) with `$ease-standard: cubic-bezier(0.2, 0, 0, 1)`. The resting state is fully visible; exit returns to rest with the same timing. Apply the same essential feedback at all viewport sizes without relying on hover. Refer to `visual-handoff.md` for comprehensive animation specifications, timing details, and implementation guidance.
+
+### Animation timing constraints
+
+To ensure accessibility, usability, and performance, apply the following constraints to all animations:
+
+- **Hero entrance animations:** complete within **≤800ms total** duration. This includes all initial reveal, fade-in, transform, and stagger effects that run on page load. Exceeding this threshold can delay perceived content availability and frustrate users.
+- **Ambient effects** (floating, glow, pulse, and similar decorative animations): limit individual effect duration to **≤5 seconds**, or provide an accessible pause control allowing users to stop or reduce ambient motion. Avoid infinite loops that distract or cause discomfort without user consent.
+- **No flashing effects:** never use animations that flash, blink, or strobe at rates that could trigger photosensitive seizures (generally three flashes or more per second). Follow WCAG 2.3.1 Three Flashes or Below Threshold.
+- **Stagger and reveal animations:** apply progressive stagger or scroll-reveal animations **only when `prefers-reduced-motion: no-preference`** is detected. Users who request reduced motion should receive content immediately or with significantly reduced, instant timing, ensuring equal access to information without delay.
+- **Transition duration:** default interactive transitions (hover, focus, state changes) use `$duration-fast` (150ms) or `$duration-standard` (220ms). These remain acceptable under reduced motion as they provide immediate feedback. Longer decorative transitions must be removed or shortened to ≤100ms under `prefers-reduced-motion: reduce`.
+
+Under `prefers-reduced-motion: reduce`, remove movement and nonessential transitions; retain immediate focus, hover and state changes with instant or significantly reduced timing. Prefer transform/opacity where movement is used, avoid permanent `will-change`, and profile actual rendering on representative devices rather than assuming acceleration.
 
 ## Handoff and acceptance criteria
 
@@ -78,9 +110,9 @@ Frontend owns implementation and integration; product confirms copy, real projec
 
 1. All five sections are reachable by keyboard and have appropriate headings; skip link and focus indicators are visible and usable.
 2. Each project card and its corresponding detail visibly says "Fictional demo"; destinations and return behavior work with keyboard and pointer, without nested controls.
-3. At mobile, tablet and desktop widths, content remains readable and reachable, with no page-level horizontal overflow at 320 CSS pixels or at 200% zoom; verify on representative browsers and devices.
+3. At mobile, tablet, desktop and wide screen widths, content remains readable and reachable, with no page-level horizontal overflow at 320 CSS pixels or at 200% zoom; verify on representative browsers and devices. Project columns adapt correctly: 1 column at mobile, 2 at tablet, 3 at desktop, and 4 at wide screen.
 4. Check enabled text, required control boundaries and focus indicators against the contrast targets in every rendered state; manually test keyboard order, forced colors, screen-reader names and form errors if present. Test rather than infer WCAG conformance.
-5. With reduced motion enabled, content and state feedback remain available immediately without nonessential movement. Check actual performance and visual behavior rather than assuming a result.
+5. With reduced motion enabled, content and state feedback remain available immediately without nonessential movement. Check actual performance and visual behavior rather than assuming a result. Verify that hero entrance animations complete within 800ms, ambient effects respect duration limits or offer pause controls, and no flashing effects are present. Stagger and reveal animations should be removed or made instant under reduced motion.
 6. The SCSS partial is integrated only if supported by the agreed frontend setup; verify compilation and any consumer-specific overrides. This artifact by itself does not style the application.
 7. Hero device mockups, floating elements, and stat tiles are implemented using assets from `frontend/src/assets/portfolio/` and follow specifications in `visual-handoff.md`.
-8. Sticky navigation behavior functions as specified; animations and ambient effects enhance the experience without blocking content access.
+8. Sticky navigation behavior functions as specified; navigation transitions correctly between default (5rem) and compact (3.5rem) states at the 100px scroll threshold, applies translucent background with backdrop blur, and uses pill-shaped navigation items (Home, About, Skills, Projects, Contact) with appropriate transitions (220ms). Animations and ambient effects enhance the experience without blocking content access.
