@@ -236,91 +236,93 @@ export class AppComponent implements OnInit, OnDestroy {
   imports: [RouterLink],
   template: `
   <section class="hero" id="home" aria-labelledby="hero-title">
-    @if (portfolioState(); as state) {
-      @if (state.status === 'loading') {
-        <div class="hero-copy">
-          <h1 id="hero-title">Portfolio</h1>
-          <p role="status">Loading portfolio…</p>
-        </div>
-      }
-      @else if (state.status === 'error') {
-        <div class="hero-copy">
-          <p class="eyebrow">// PORTFOLIO</p>
-          <h1 id="hero-title">Portfolio</h1>
-          <p role="alert">{{ state.message }}</p>
-          <button class="button secondary" type="button" (click)="loadPortfolio()">Retry portfolio</button>
-        </div>
-      }
-      @else {
-        <div class="hero-copy animate-hero-copy">
-          <p class="owner-name">{{ state.data.profile.displayName || '—' }}</p>
-          <h1 id="hero-title" class="hero-headline">
-            <span class="line">FROM BLUEPRINT</span>
-            <span class="line accent-line"><em>TO BROWSER</em></span>
-            <span class="line">WITH PURPOSE<span class="accent">.</span></span>
-          </h1>
-          <p class="hero-subline">Clear interfaces, careful engineering, and attention to the details people use.</p>
-          
-          <p class="hero-bio">{{ state.data.profile.bio || 'Bio coming soon.' }}</p>
-          
-          <div class="actions">
-            <a class="button primary" routerLink="/" fragment="projects" (click)="scrollToSection('projects')">
-              Explore projects <span aria-hidden="true">↗</span>
-            </a>
-            <a class="button secondary" routerLink="/" fragment="contact" (click)="scrollToSection('contact')">
-              Get in touch <span aria-hidden="true">↗</span>
-            </a>
+    <div class="wrap">
+      @if (portfolioState(); as state) {
+        @if (state.status === 'loading') {
+          <div class="hero-copy">
+            <h1 id="hero-title">Portfolio</h1>
+            <p role="status">Loading portfolio…</p>
           </div>
-
-          <div class="hero-features">
-            <div class="feature-item">
-              <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <use href="assets/portfolio/svg/feature-icons.svg#icon-lightning"/>
-              </svg>
-              <span>Fast & Scalable</span>
-            </div>
-            <div class="feature-item">
-              <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <use href="assets/portfolio/svg/feature-icons.svg#icon-shield"/>
-              </svg>
-              <span>Clean & Secure</span>
-            </div>
-            <div class="feature-item">
-              <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <use href="assets/portfolio/svg/feature-icons.svg#icon-stack"/>
-              </svg>
-              <span>Modern Stack</span>
-            </div>
-            <div class="feature-item">
-              <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <use href="assets/portfolio/svg/feature-icons.svg#icon-people"/>
-              </svg>
-              <span>Client Focused</span>
-            </div>
+        }
+        @else if (state.status === 'error') {
+          <div class="hero-copy">
+            <p class="eyebrow">// PORTFOLIO</p>
+            <h1 id="hero-title">Portfolio</h1>
+            <p role="alert">{{ state.message }}</p>
+            <button class="button secondary" type="button" (click)="loadPortfolio()">Retry portfolio</button>
           </div>
-        </div>
+        }
+        @else {
+          <div class="hero-copy animate-hero-copy">
+            <p class="owner-name">{{ state.data.profile.displayName || '—' }}</p>
+            <h1 id="hero-title" class="hero-headline">
+              <span class="line">FROM BLUEPRINT</span>
+              <span class="line accent-line"><em>TO BROWSER</em></span>
+              <span class="line">WITH PURPOSE<span class="accent">.</span></span>
+            </h1>
+            <p class="hero-subline">Clear interfaces, careful engineering, and attention to the details people use.</p>
+            
+            <p class="hero-bio">{{ state.data.profile.bio || 'Bio coming soon.' }}</p>
+            
+            <div class="actions">
+              <a class="button primary" routerLink="/" fragment="projects" (click)="scrollToSection('projects')">
+                Explore projects <span aria-hidden="true">↗</span>
+              </a>
+              <a class="button secondary" routerLink="/" fragment="contact" (click)="scrollToSection('contact')">
+                Get in touch <span aria-hidden="true">↗</span>
+              </a>
+            </div>
 
-        <div class="hero-visual animate-hero-visual">
-          <img src="assets/portfolio/svg/devices-combined.svg" alt="Responsive device mockups" class="devices-combined" />
-          
-          <div class="terminal-window floating-element">
-            <div class="terminal-overlay" aria-label="Terminal preview">
-              <div class="terminal-header">
-                <span class="terminal-dots" aria-hidden="true">
-                  <i></i><i></i><i></i>
-                </span>
-                <span class="terminal-title">~/portfolio</span>
+            <div class="hero-features">
+              <div class="feature-item">
+                <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="assets/portfolio/svg/feature-icons.svg#icon-lightning"/>
+                </svg>
+                <span>Fast & Scalable</span>
               </div>
-              <div class="terminal-body">
-                <p><span class="prompt">$</span> cat preview.txt</p>
-                <p class="output terminal-text">Modern web applications with clean architecture</p>
-                <p class="output accent">◆</p>
+              <div class="feature-item">
+                <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="assets/portfolio/svg/feature-icons.svg#icon-shield"/>
+                </svg>
+                <span>Clean & Secure</span>
+              </div>
+              <div class="feature-item">
+                <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="assets/portfolio/svg/feature-icons.svg#icon-stack"/>
+                </svg>
+                <span>Modern Stack</span>
+              </div>
+              <div class="feature-item">
+                <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="assets/portfolio/svg/feature-icons.svg#icon-people"/>
+                </svg>
+                <span>Client Focused</span>
               </div>
             </div>
           </div>
-        </div>
+
+          <div class="hero-visual animate-hero-visual">
+            <img src="assets/portfolio/svg/devices-combined.svg" alt="Responsive device mockups" class="devices-combined" />
+            
+            <div class="terminal-window floating-element">
+              <div class="terminal-overlay" aria-label="Terminal preview">
+                <div class="terminal-header">
+                  <span class="terminal-dots" aria-hidden="true">
+                    <i></i><i></i><i></i>
+                  </span>
+                  <span class="terminal-title">~/portfolio</span>
+                </div>
+                <div class="terminal-body">
+                  <p><span class="prompt">$</span> cat preview.txt</p>
+                  <p class="output terminal-text">Modern web applications with clean architecture</p>
+                  <p class="output accent">◆</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
       }
-    }
+    </div>
   </section>
 
   <div class="wrap">
