@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" fill="none">
+  <defs>
+    <!-- Gradient for screens -->
+    <linearGradient id="screenGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a2e28;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#0d1814;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1a2e28;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- Emerald glow -->
+    <filter id="emeraldGlow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    
+    <!-- Shadow -->
+    <filter id="deviceShadow">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+      <feOffset dx="0" dy="8" result="offsetblur"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.3"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Laptop Device (Main, Perspective) -->
+  <g id="laptop" transform="translate(200, 150)" filter="url(#deviceShadow)">
+    <!-- Laptop base/keyboard -->
+    <path d="M 50 380 L 650 380 L 700 420 L 0 420 Z" fill="#2a3a35" stroke="#40e69a" stroke-width="1"/>
+    
+    <!-- Laptop screen bezel -->
+    <rect x="80" y="40" width="540" height="340" rx="8" fill="#1a2520" stroke="#40e69a" stroke-width="2"/>
+    
+    <!-- Screen content area -->
+    <rect x="90" y="50" width="520" height="320" rx="4" fill="url(#screenGlow)"/>
+    
+    <!-- Portfolio preview on screen -->
+    <g id="laptop-content" transform="translate(100, 60)">
+      <!-- Header bar -->
+      <rect x="0" y="0" width="500" height="30" fill="#101916" opacity="0.9"/>
+      <circle cx="15" cy="15" r="4" fill="#40e69a" opacity="0.8"/>
+      <rect x="30" y="10" width="60" height="10" rx="2" fill="#40e69a" opacity="0.6"/>
+      
+      <!-- Hero section with emerald title lines -->
+      <rect x="0" y="40" width="500" height="120" fill="#080d0b" opacity="0.95"/>
+      <rect x="20" y="55" width="180" height="12" rx="2" fill="#f0f7f3" opacity="0.9"/>
+      <rect x="20" y="75" width="220" height="12" rx="2" fill="#40e69a" opacity="1" filter="url(#emeraldGlow)"/>
+      <rect x="20" y="95" width="200" height="12" rx="2" fill="#f0f7f3" opacity="0.9"/>
+      <rect x="20" y="115" width="280" height="6" rx="2" fill="#b8c9c0" opacity="0.7"/>
+      
+      <!-- Navigation dots -->
+      <circle cx="320" cy="70" r="3" fill="#40e69a" opacity="0.6"/>
+      <circle cx="335" cy="70" r="3" fill="#40e69a" opacity="0.6"/>
+      <circle cx="350" cy="70" r="3" fill="#40e69a" opacity="0.6"/>
+      
+      <!-- Card previews (3 visible) -->
+      <g transform="translate(0, 170)">
+        <rect x="10" y="0" width="150" height="100" rx="6" fill="#101916" stroke="#547166" stroke-width="1"/>
+        <rect x="15" y="5" width="140" height="60" rx="3" fill="#1a2e28"/>
+        <rect x="15" y="70" width="80" height="6" rx="2" fill="#f0f7f3" opacity="0.8"/>
+        <rect x="15" y="80" width="120" height="4" rx="2" fill="#b8c9c0" opacity="0.6"/>
+      </g>
+      
+      <g transform="translate(170, 170)">
+        <rect x="10" y="0" width="150" height="100" rx="6" fill="#101916" stroke="#547166" stroke-width="1"/>
+        <rect x="15" y="5" width="140" height="60" rx="3" fill="#1a2e28"/>
+        <rect x="15" y="70" width="90" height="6" rx="2" fill="#f0f7f3" opacity="0.8"/>
+        <rect x="15" y="80" width="110" height="4" rx="2" fill="#b8c9c0" opacity="0.6"/>
+      </g>
+      
+      <g transform="translate(340, 170)">
+        <rect x="10" y="0" width="150" height="100" rx="6" fill="#101916" stroke="#547166" stroke-width="1"/>
+        <rect x="15" y="5" width="140" height="60" rx="3" fill="#1a2e28"/>
+        <rect x="15" y="70" width="85" height="6" rx="2" fill="#f0f7f3" opacity="0.8"/>
+        <rect x="15" y="80" width="100" height="4" rx="2" fill="#b8c9c0" opacity="0.6"/>
+      </g>
+    </g>
+    
+    <!-- Screen edge glow -->
+    <rect x="80" y="40" width="540" height="340" rx="8" fill="none" stroke="#40e69a" stroke-width="1" opacity="0.4"/>
+  </g>
+  
+  <!-- Tablet Device (Right side, angled) -->
+  <g id="tablet" transform="translate(850, 280) rotate(5)" filter="url(#deviceShadow)">
+    <!-- Tablet bezel -->
+    <rect x="0" y="0" width="240" height="340" rx="12" fill="#1a2520" stroke="#40e69a" stroke-width="2"/>
+    
+    <!-- Screen -->
+    <rect x="10" y="10" width="220" height="320" rx="6" fill="url(#screenGlow)"/>
+    
+    <!-- Portfolio preview on tablet -->
+    <g id="tablet-content" transform="translate(15, 15)">
+      <!-- Header -->
+      <rect x="0" y="0" width="210" height="25" fill="#101916" opacity="0.9"/>
+      <circle cx="10" cy="12" r="3" fill="#40e69a" opacity="0.8"/>
+      
+      <!-- Hero section -->
+      <rect x="0" y="30" width="210" height="80" fill="#080d0b" opacity="0.95"/>
+      <rect x="10" y="40" width="100" height="8" rx="2" fill="#f0f7f3" opacity="0.9"/>
+      <rect x="10" y="52" width="120" height="8" rx="2" fill="#40e69a" opacity="1" filter="url(#emeraldGlow)"/>
+      <rect x="10" y="64" width="110" height="8" rx="2" fill="#f0f7f3" opacity="0.9"/>
+      <rect x="10" y="80" width="150" height="4" rx="2" fill="#b8c9c0" opacity="0.7"/>
+      
+      <!-- Cards (2 columns) -->
+      <g transform="translate(0, 120)">
+        <rect x="5" y="0" width="95" height="80" rx="4" fill="#101916" stroke="#547166" stroke-width="1"/>
+        <rect x="9" y="4" width="87" height="50" rx="2" fill="#1a2e28"/>
+        <rect x="9" y="58" width="50" height="5" rx="1" fill="#f0f7f3" opacity="0.8"/>
+      </g>
+      
+      <g transform="translate(110, 120)">
+        <rect x="5" y="0" width="95" height="80" rx="4" fill="#101916" stroke="#547166" stroke-width="1"/>
+        <rect x="9" y="4" width="87" height="50" rx="2" fill="#1a2e28"/>
+        <rect x="9" y="58" width="55" height="5" rx="1" fill="#f0f7f3" opacity="0.8"/>
+      </g>
+    </g>
+    
+    <!-- Home button indicator -->
+    <circle cx="120" cy="325" r="8" fill="#101916" stroke="#40e69a" stroke-width="1" opacity="0.5"/>
+  </g>
+  
+  <!-- Phone Device (Left front, slight angle) -->
+  <g id="phone" transform="translate(80, 420) rotate(-3)" filter="url(#deviceShadow)">
+    <!-- Phone bezel -->
+    <rect x="0" y="0" width="140" height="280" rx="16" fill="#1a2520" stroke="#40e69a" stroke-width="2"/>
+    
+    <!-- Screen -->
+    <rect x="8" y="20" width="124" height="240" rx="8" fill="url(#screenGlow)"/>
+    
+    <!-- Portfolio preview on phone -->
+    <g id="phone-content" transform="translate(12, 24)">
+      <!-- Header with menu -->
+      <rect x="0" y="0" width="116" height="20" fill="#101916" opacity="0.9"/>
+      <circle cx="8" cy="10" r="2" fill="#40e69a" opacity="0.8"/>
+      <rect x="100" y="6" width="2" height="8" rx="1" fill="#40e69a" opacity="0.8"/>
+      <rect x="104" y="6" width="2" height="8" rx="1" fill="#40e69a" opacity="0.8"/>
+      <rect x="108" y="6" width="2" height="8" rx="1" fill="#40e69a" opacity="0.8"/>
+      
+      <!-- Hero section -->
+      <rect x="0" y="25" width="116" height="60" fill="#080d0b" opacity="0.95"/>
+      <rect x="8" y="32" width="60" height="6" rx="1" fill="#f0f7f3" opacity="0.9"/>
+      <rect x="8" y="41" width="70" height="6" rx="1" fill="#40e69a" opacity="1" filter="url(#emeraldGlow)"/>
+      <rect x="8" y="50" width="65" height="6" rx="1" fill="#f0f7f3" opacity="0.9"/>
+      <rect x="8" y="62" width="90" height="3" rx="1" fill="#b8c9c0" opacity="0.7"/>
+      
+      <!-- Cards (single column) -->
+      <g transform="translate(0, 90)">
+        <rect x="4" y="0" width="108" height="70" rx="4" fill="#101916" stroke="#547166" stroke-width="1"/>
+        <rect x="8" y="4" width="100" height="45" rx="2" fill="#1a2e28"/>
+        <rect x="8" y="52" width="55" height="4" rx="1" fill="#f0f7f3" opacity="0.8"/>
+        <rect x="8" y="59" width="80" height="3" rx="1" fill="#b8c9c0" opacity="0.6"/>
+      </g>
+      
+      <g transform="translate(0, 165)">
+        <rect x="4" y="0" width="108" height="70" rx="4" fill="#101916" stroke="#547166" stroke-width="1"/>
+        <rect x="8" y="4" width="100" height="45" rx="2" fill="#1a2e28"/>
+        <rect x="8" y="52" width="60" height="4" rx="1" fill="#f0f7f3" opacity="0.8"/>
+        <rect x="8" y="59" width="75" height="3" rx="1" fill="#b8c9c0" opacity="0.6"/>
+      </g>
+    </g>
+    
+    <!-- Notch -->
+    <rect x="45" y="8" width="50" height="8" rx="4" fill="#080d0b"/>
+  </g>
+</svg>
