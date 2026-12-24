@@ -11,8 +11,8 @@ This is a design specification and implementation reference for Frontend Enginee
 ## Design Objective
 
 Transform the current flat dark portfolio interface into a modern, futuristic "CyberCode" aesthetic with:
-- Bold italic hero headline: "I TURN / IDEAS INTO / INTERFACES" (IDEAS INTO in emerald)
-- Subline: "Thoughtful software, from the first sketch to the final click."
+- Bold italic hero headline: "FROM BLUEPRINT / TO BROWSER / WITH PURPOSE" (TO BROWSER in emerald)
+- Subline: "Clear interfaces, careful engineering, and attention to the details people use."
 - Responsive device mockups showing portfolio screens
 - Floating decorative terminal and code panels
 - Subtle network/code background texture
@@ -49,7 +49,7 @@ Defined in `frontend/src/styles/_tokens.scss`:
 
 ### Spacing & Layout
 - **Scale:** 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6 rem (tokens $space-1 through $space-24)
-- **Max width:** 72rem content container (update from old design-system.md)
+- **Max width:** 88rem content container
 - **Gutters:** 1rem mobile, 2rem tablet+
 - **Radius:** 0.375rem controls, 0.75rem cards, 9999px pills
 - **Target size:** 2.75rem minimum for interactive controls
@@ -103,9 +103,9 @@ Defined in `frontend/src/styles/_tokens.scss`:
 ```
 [Hero Copy: 55%]                    [Hero Visual: 45%]
 - Eyebrow: "● DIGITAL PORTFOLIO / 01"
-- H1: "I TURN / IDEAS INTO / INTERFACES"
-  (three lines, "IDEAS INTO" in emerald)
-- Subline: "Thoughtful software, from..."
+- H1: "FROM BLUEPRINT / TO BROWSER / WITH PURPOSE"
+  (three lines, "TO BROWSER" in emerald)
+- Subline: "Clear interfaces, careful engineering..."
 - Intro paragraph (API: profile.bio or placeholder)
 - Four inline feature items with icons:
   ⚡ Fast & Scalable
@@ -115,18 +115,18 @@ Defined in `frontend/src/styles/_tokens.scss`:
 - Two buttons: "Explore projects" (primary),
   "Get in touch" (secondary)
 
-[Laptop mockup with floating terminal left,
- About() syntax panel right, 2×2 stat tiles
- below, all with perspective/tilt]
+[Laptop mockup showing responsive portfolio views
+ with floating terminal left, About() syntax panel 
+ right, 2×2 stat tiles below, all with perspective/tilt]
 ```
 
 **Hero Copy:**
 - H1: Bold italic, hero font size, white/emerald/white split
-  - Line 1: "I TURN" (white)
-  - Line 2: "IDEAS INTO" (emerald `$color-accent`)
-  - Line 3: "INTERFACES" (white)
+  - Line 1: "FROM BLUEPRINT" (white)
+  - Line 2: "TO BROWSER" (emerald `$color-accent`)
+  - Line 3: "WITH PURPOSE" (white)
   - Ending period in emerald
-- Subline: 1.2-1.65rem, normal weight, `$color-text`
+- Subline: 1.2-1.65rem, normal weight, `$color-text`: "Clear interfaces, careful engineering, and attention to the details people use."
 - Intro: Max-width 38rem, `$color-text-muted`
 - Feature items: Horizontal flex wrap, gap 1.5rem
   - Icon: 24-32px, emerald color
@@ -138,7 +138,8 @@ Defined in `frontend/src/styles/_tokens.scss`:
 - Primary: Laptop mockup image (`laptop-mockup.png`)
   - Perspective tilt ~5-10deg
   - Subtle drop shadow or glow
-  - Screen shows portfolio mini interface
+  - Screen shows responsive portfolio interface (desktop view of this site)
+  - Emphasize showing the portfolio's own responsive design
 - Floating left: Terminal window (`terminal-window.png`)
   - Semi-transparent, slight tilt
   - Positioned overlapping laptop left edge
@@ -155,14 +156,14 @@ Defined in `frontend/src/styles/_tokens.scss`:
 
 **Tablet (48-64rem):**
 - Stack vertically or reduce visual complexity
-- Maintain laptop mockup, simplify floating elements
-- Feature items may wrap to 2×2 grid
+- Maintain laptop mockup showing responsive portfolio views
+- Simplify floating elements
 
 **Mobile (<48rem):**
 - Single column, copy first
 - H1 remains bold italic, responsive font size
 - Feature items: 2×2 grid or vertical list
-- Visual: Laptop or phone mockup, simplified
+- Visual: Phone mockup showing mobile version of portfolio, simplified
 - Remove or minimize floating decorative elements
 - Stat tiles: 2×2 or single column
 
@@ -287,7 +288,7 @@ Defined in `frontend/src/styles/_tokens.scss`:
 - Min-height: 70vh
 
 **Responsive:**
-- Desktop: Centered max-width container
+- Desktop: Centered max-width container (88rem)
 - Mobile: Full-width with gutters, reduced padding
 
 **States:**
@@ -340,7 +341,7 @@ Defined in `frontend/src/styles/_tokens.scss`:
 - Button: "Back to home" (secondary style, links to /)
 
 **Responsive:**
-- Centered content, max-width container
+- Centered content, max-width container (88rem)
 
 ## Animation & Motion Specifications
 
@@ -648,7 +649,7 @@ export const routeTransition = trigger('routeTransition', [
 ## Responsive Behavior Summary
 
 ### Desktop (≥64rem)
-- Max-width 72rem content container, 2rem gutters
+- Max-width 88rem content container, 2rem gutters
 - Horizontal navigation, full header
 - Hero: Two-column (copy 55%, visual 45%)
 - Projects: 3-4 columns
@@ -686,9 +687,9 @@ export const routeTransition = trigger('routeTransition', [
 All assets in `frontend/src/assets/portfolio/`:
 
 **Generated Images (PNG):**
-- `devices/laptop-mockup.png`
-- `devices/tablet-mockup.png`
-- `devices/phone-mockup.png`
+- `devices/laptop-mockup.png` (showing responsive portfolio views)
+- `devices/tablet-mockup.png` (showing responsive portfolio views)
+- `devices/phone-mockup.png` (showing responsive portfolio views)
 - `decorative/terminal-window.png`
 - `decorative/about-syntax-panel.png`
 - `decorative/logo-badge.png`
@@ -735,7 +736,7 @@ Frontend Engineer will configure in `angular.json`:
 **Device Mockups:**
 ```html
 <img src="assets/portfolio/devices/laptop-mockup.png" 
-     alt="Portfolio interface on laptop" 
+     alt="Portfolio interface responsive design on laptop" 
      loading="lazy"
      width="800" height="600">
 ```
@@ -786,7 +787,7 @@ Frontend Engineer will configure in `angular.json`:
 
 **Profile:**
 - Display name: "Portfolio Owner" or "Developer"
-- Headline: "Thoughtful software, from the first sketch to the final click."
+- Headline: "Clear interfaces, careful engineering, and attention to the details people use."
 - Bio: "Bio coming soon"
 - Email: Show "Email contact is not available."
 
@@ -860,7 +861,7 @@ Frontend Engineer will configure in `angular.json`:
 8. **Loading state testing** (network throttling)
 
 ### Lead Architect Coordination
-- Confirm max-width change from old spec (72rem)
+- Confirm max-width 88rem throughout
 - Approve motion specifications and animation approach
 - Review any new dependencies (if GSAP or other libraries proposed)
 - Confirm asset optimization strategy
@@ -874,26 +875,28 @@ Frontend Engineer will configure in `angular.json`:
 
 ### MUST HAVE (blocking)
 1. ✓ All sections present and navigable: Hero, About, Skills, Experience (if data), Projects, Contact
-2. ✓ Hero headline exactly: "I TURN / IDEAS INTO / INTERFACES" (IDEAS INTO emerald)
-3. ✓ Subline exactly: "Thoughtful software, from the first sketch to the final click."
+2. ✓ Hero headline exactly: "FROM BLUEPRINT / TO BROWSER / WITH PURPOSE" (TO BROWSER emerald)
+3. ✓ Subline exactly: "Clear interfaces, careful engineering, and attention to the details people use."
 4. ✓ Four feature items with icons and labels visible
 5. ✓ "Fictional demo" badge visible on all demo project cards and detail pages
 6. ✓ Sticky navigation with compact behavior after scroll
 7. ✓ Responsive layouts work at mobile (320px), tablet (768px), desktop (1024px+)
-8. ✓ No horizontal overflow at 320px width or 200% zoom
-9. ✓ Keyboard navigation works, all interactive elements reachable
-10. ✓ Visible focus indicators on all interactive elements
-11. ✓ Skip link present and functional
-12. ✓ Loading, error, and empty states display correctly
-13. ✓ Retry buttons work for failed API calls
-14. ✓ Section IDs work for fragment navigation (#about, #skills, #projects, #contact)
-15. ✓ Reduced motion preference removes animations, preserves functionality
-16. ✓ All decorative elements have aria-hidden or empty alt
-17. ✓ All interactive elements have accessible names
-18. ✓ Color contrast meets WCAG AA for text and UI components (verify in context)
+8. ✓ Max-width 88rem applied to content containers
+9. ✓ Device mockups show responsive versions of the portfolio interface
+10. ✓ No horizontal overflow at 320px width or 200% zoom
+11. ✓ Keyboard navigation works, all interactive elements reachable
+12. ✓ Visible focus indicators on all interactive elements
+13. ✓ Skip link present and functional
+14. ✓ Loading, error, and empty states display correctly
+15. ✓ Retry buttons work for failed API calls
+16. ✓ Section IDs work for fragment navigation (#about, #skills, #projects, #contact)
+17. ✓ Reduced motion preference removes animations, preserves functionality
+18. ✓ All decorative elements have aria-hidden or empty alt
+19. ✓ All interactive elements have accessible names
+20. ✓ Color contrast meets WCAG AA for text and UI components (verify in context)
 
 ### SHOULD HAVE (important)
-1. ✓ Device mockups (laptop, tablet, phone) integrated in hero
+1. ✓ Device mockups (laptop, tablet, phone) integrated in hero showing portfolio
 2. ✓ Floating terminal and syntax panel in hero (desktop)
 3. ✓ Stat tiles with glowing effect
 4. ✓ Editor-style project cards with chrome dots
@@ -970,6 +973,7 @@ Frontend Engineer will configure in `angular.json`:
 ## Version History
 
 - **v1.0** - Initial visual handoff specification
+- **v1.1** - Updated hero headline, subline, and max-width to 88rem, clarified device mockup content
 - Branch: team-test-02
 - Commit: [Will be added after commit]
 - Author: UI/UX & Animation Specialist
@@ -977,7 +981,7 @@ Frontend Engineer will configure in `angular.json`:
 
 ## Related Documents
 
-- `docs/design-system.md` - Design system reference (superseded by this document for max-width and motion)
+- `docs/design-system.md` - Design system reference (max-width 88rem confirmed)
 - `frontend/src/styles/_tokens.scss` - Design tokens (updated consistently)
 - `frontend/src/app/app.ts` - Angular application (existing structure)
 - `frontend/src/assets/portfolio/README.md` - Asset inventory and usage
