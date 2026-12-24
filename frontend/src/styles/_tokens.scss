@@ -36,7 +36,7 @@ $space-24: 6rem !default;
 $radius-small: 0.375rem !default;
 $radius-card: 0.75rem !default;
 $radius-pill: 9999px !default;
-$content-max: 72rem !default;
+$content-max: 88rem !default;
 $gutter-mobile: 1rem !default;
 $gutter-wide: 2rem !default;
 $target-min: 2.75rem !default;
@@ -44,6 +44,11 @@ $target-min: 2.75rem !default;
 // Min-width breakpoints, intentionally not emitted as media queries.
 $breakpoint-tablet: 48rem !default;
 $breakpoint-desktop: 64rem !default;
+$breakpoint-wide: 80rem !default;
+
+// Navigation
+$nav-height-default: 5rem !default;
+$nav-height-compact: 3.5rem !default;
 
 // Motion: consumers must supply a reduced-motion override.
 $duration-fast: 150ms !default;
