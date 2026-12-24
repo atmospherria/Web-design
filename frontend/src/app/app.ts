@@ -240,11 +240,11 @@ export class AppComponent implements OnInit, OnDestroy {
             <div class="hero-copy animate-hero-copy">
               <p class="owner-name">{{ state.data.profile.displayName || '—' }}</p>
               <h1 id="hero-title" class="hero-headline">
-                <span class="line">I TURN</span>
-                <span class="line accent-line"><em>IDEAS INTO</em></span>
-                <span class="line">INTERFACES</span>
+                <span class="line">FROM BLUEPRINT</span>
+                <span class="line accent-line"><em>TO BROWSER</em></span>
+                <span class="line">WITH PURPOSE<span class="accent">.</span></span>
               </h1>
-              <p class="hero-subline">Thoughtful software, from the first sketch to the final click.</p>
+              <p class="hero-subline">Clear interfaces, careful engineering, and attention to the details people use.</p>
               
               <p class="hero-bio">{{ state.data.profile.bio || 'Bio coming soon.' }}</p>
               
@@ -261,50 +261,49 @@ export class AppComponent implements OnInit, OnDestroy {
             <div class="hero-features animate-hero-features">
               <div class="feature-item">
                 <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="currentColor"/>
+                  <use href="assets/portfolio/svg/feature-icons.svg#lightning"/>
                 </svg>
                 <span>Fast & Scalable</span>
               </div>
               <div class="feature-item">
                 <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <use href="assets/portfolio/svg/feature-icons.svg#shield"/>
                 </svg>
                 <span>Clean & Secure</span>
               </div>
               <div class="feature-item">
                 <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="3" y="3" width="18" height="4" rx="1" fill="currentColor"/>
-                  <rect x="3" y="10" width="18" height="4" rx="1" fill="currentColor"/>
-                  <rect x="3" y="17" width="18" height="4" rx="1" fill="currentColor"/>
+                  <use href="assets/portfolio/svg/feature-icons.svg#stack"/>
                 </svg>
                 <span>Modern Stack</span>
               </div>
               <div class="feature-item">
                 <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                  <circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <use href="assets/portfolio/svg/feature-icons.svg#people"/>
                 </svg>
                 <span>Client Focused</span>
               </div>
             </div>
 
             <div class="hero-visual animate-hero-visual">
-              <img src="/assets/devices-combined.svg" alt="" class="devices-combined" />
+              <img src="assets/portfolio/svg/devices-combined.svg" alt="Responsive device mockups" class="devices-combined" />
               
               <div class="terminal-window floating-element">
-                <div class="terminal-header">
-                  <span class="terminal-dots" aria-hidden="true">
-                    <i></i><i></i><i></i>
-                  </span>
-                  <span class="terminal-title">~/portfolio</span>
-                </div>
-                <div class="terminal-body">
-                  <p><span class="prompt">$</span> cat preview.txt</p>
-                  <p class="output">{{ typedText() }}</p>
-                  <p class="output accent">◆</p>
-                </div>
+                <object type="image/svg+xml" data="assets/portfolio/svg/terminal-window.svg" aria-label="Terminal preview">
+                  <div class="terminal-fallback">
+                    <div class="terminal-header">
+                      <span class="terminal-dots" aria-hidden="true">
+                        <i></i><i></i><i></i>
+                      </span>
+                      <span class="terminal-title">~/portfolio</span>
+                    </div>
+                    <div class="terminal-body">
+                      <p><span class="prompt">$</span> cat preview.txt</p>
+                      <p class="output terminal-text">Modern web applications with clean architecture</p>
+                      <p class="output accent">◆</p>
+                    </div>
+                  </div>
+                </object>
               </div>
             </div>
           </div>
@@ -466,7 +465,7 @@ export class AppComponent implements OnInit, OnDestroy {
               <li class="reveal-on-scroll">
                 <article class="project-card">
                   <img 
-                    [src]="'/assets/project-abstract-' + ((idx % 2) + 1) + '.svg'" 
+                    [src]="'assets/portfolio/svg/project-abstract-' + ((idx % 2) + 1) + '.svg'" 
                     alt="" 
                     class="project-artwork" 
                     aria-hidden="true" />
@@ -548,21 +547,15 @@ export class HomeComponent implements OnInit, OnDestroy {
   private readonly api = inject(PortfolioApi);
   private readonly destroyRef = inject(DestroyRef);
   private observer?: IntersectionObserver;
-  private typeInterval?: ReturnType<typeof setInterval>;
   
   readonly portfolioState = signal<State<Portfolio>>({ status: 'loading' });
   readonly projectsState = signal<State<Project[]>>({ status: 'loading' });
   readonly safeUrl = safeHttpsUrl;
   readonly email = safeEmail;
-  readonly typedText = signal('');
-
-  private readonly fullText = 'Modern web applications with clean architecture';
-  private textIndex = 0;
 
   constructor() {
     this.loadPortfolio();
     this.loadProjects();
-    this.startTypingAnimation();
   }
 
   ngOnInit(): void {
@@ -571,9 +564,6 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.observer?.disconnect();
-    if (this.typeInterval) {
-      clearInterval(this.typeInterval);
-    }
   }
 
   loadPortfolio(): void {
@@ -626,19 +616,6 @@ export class HomeComponent implements OnInit, OnDestroy {
       return state.data.links.length > 0 ? state.data.links.length.toString() : '—';
     }
     return '—';
-  }
-
-  private startTypingAnimation(): void {
-    this.typeInterval = setInterval(() => {
-      if (this.textIndex < this.fullText.length) {
-        this.typedText.set(this.fullText.substring(0, this.textIndex + 1));
-        this.textIndex++;
-      } else {
-        if (this.typeInterval) {
-          clearInterval(this.typeInterval);
-        }
-      }
-    }, 50);
   }
 
   private setupScrollReveal(): void {
