@@ -116,8 +116,6 @@
     </g>
     
     <!-- Cursor blink -->
-    <rect x="210" y="198" width="8" height="16" fill="#40e69a" opacity="0.8">
-      <animate attributeName="opacity" values="0.8;0;0.8" dur="1.2s" repeatCount="indefinite"/>
-    </rect>
+    <rect x="210" y="198" width="8" height="16" fill="#40e69a" opacity="0.8"/>
   </g>
 </svg>
