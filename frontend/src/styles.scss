@@ -779,6 +779,25 @@ ul {
   }
 }
 
+.code-snippet-metadata {
+  padding: .75rem 1rem;
+  background: rgba(0, 0, 0, 0.3);
+  border-bottom: 1px solid #365a49;
+  font-family: ui-monospace, monospace;
+  font-size: .7rem;
+  line-height: 1.6;
+  color: $color-text-muted;
+  
+  code {
+    display: block;
+    color: #a8d5c3;
+    
+    &:not(:last-child) {
+      margin-bottom: .25rem;
+    }
+  }
+}
+
 .dots { 
   display: inline-flex; 
   gap: .3rem; 
