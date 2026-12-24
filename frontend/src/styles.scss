@@ -20,7 +20,6 @@ body {
   color: $color-text; 
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
   line-height: 1.6;
-  overflow-x: hidden;
 }
 
 a { 
@@ -120,8 +119,11 @@ main:focus-visible {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   transition: height $duration-standard $ease-standard;
+  height: 80px;
   
   &.scrolled {
+    height: 56px;
+    
     .header-inner {
       min-height: 3.5rem;
       max-height: 3.5rem;
@@ -293,9 +295,12 @@ main:focus-visible {
 
 .hero { 
   position: relative;
-  min-height: 35rem; 
-  padding: 7rem 0; 
-  overflow: hidden;
+  min-height: calc(100vh - 80px);
+  max-height: calc(100vh - 80px);
+  padding: 4rem 0; 
+  display: flex;
+  align-items: center;
+  contain: layout style paint;
   
   &::before {
     content: '';
@@ -313,8 +318,30 @@ main:focus-visible {
     z-index: 1;
     display: grid; 
     grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); 
-    gap: 5rem; 
+    gap: 3rem; 
     align-items: center;
+    width: 100%;
+  }
+  
+  @media (max-width: 63.99rem) {
+    min-height: auto;
+    max-height: none;
+    padding: 3rem 0;
+    
+    .wrap {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      justify-items: center;
+      text-align: center;
+    }
+  }
+  
+  @media (max-width: 47.99rem) {
+    padding: 2.5rem 0;
+    
+    .wrap {
+      gap: 2rem;
+    }
   }
 }
 
@@ -322,6 +349,7 @@ main:focus-visible {
   position: relative;
   z-index: 1;
   min-width: 0;
+  max-width: 100%;
   
   .fadeUp {
     opacity: 1;
@@ -341,21 +369,27 @@ main:focus-visible {
   .fadeUp:nth-child(2) { animation-delay: 150ms; }
   .fadeUp:nth-child(3) { animation-delay: 300ms; }
   .fadeUp:nth-child(4) { animation-delay: 450ms; }
+  
+  @media (max-width: 63.99rem) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
 }
 
 .hero-headline { 
-  font-size: clamp(2.8rem, 6vw, 5.6rem); 
-  line-height: 1.05; 
+  font-size: clamp(2.2rem, 5.5vw, 5.2rem); 
+  line-height: 1.08; 
   letter-spacing: -0.055em; 
   font-style: italic;
   font-weight: 700;
   margin-bottom: 1.4rem;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
   
   .line {
     display: block;
-    overflow-wrap: break-word;
-    word-break: keep-all;
-    hyphens: none;
   }
   
   .line-accent {
@@ -365,31 +399,62 @@ main:focus-visible {
   .accent-line {
     color: $color-accent;
   }
+  
+  @media (min-width: 80rem) {
+    .line {
+      white-space: nowrap;
+    }
+  }
+  
+  @media (min-width: 64rem) and (max-width: 79.99rem) {
+    font-size: clamp(2.8rem, 5vw, 4.5rem);
+  }
+  
+  @media (max-width: 63.99rem) {
+    font-size: clamp(2rem, 7vw, 3.2rem);
+    text-align: center;
+  }
+  
+  @media (max-width: 47.99rem) {
+    font-size: clamp(1.75rem, 8vw, 2.5rem);
+  }
 }
 
 .hero-subline {
-  font-size: clamp(1.1rem, 2vw, 1.35rem);
+  font-size: clamp(1.05rem, 1.8vw, 1.3rem);
   line-height: 1.5;
   color: $color-text-muted;
   max-width: 38rem;
   margin-bottom: 2.5rem;
+  overflow-wrap: break-word;
+  
+  @media (max-width: 63.99rem) {
+    text-align: center;
+    max-width: 100%;
+  }
 }
 
 .owner-name {
   display: block;
-  font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
   font-weight: 600;
   color: $color-accent;
   margin-bottom: 1rem;
   letter-spacing: -0.02em;
+  overflow-wrap: break-word;
 }
 
 .bio-paragraph {
-  font-size: clamp(1rem, 1.8vw, 1.15rem);
+  font-size: clamp(0.95rem, 1.6vw, 1.12rem);
   line-height: 1.6;
   color: $color-text-muted;
   max-width: 42rem;
   margin-bottom: 2rem;
+  overflow-wrap: break-word;
+  
+  @media (max-width: 63.99rem) {
+    max-width: 100%;
+  }
 }
 
 .hero-features {
@@ -397,6 +462,15 @@ main:focus-visible {
   grid-template-columns: repeat(2, 1fr);
   gap: 1rem;
   margin-bottom: 2rem;
+  
+  @media (max-width: 63.99rem) {
+    max-width: 28rem;
+  }
+  
+  @media (max-width: 47.99rem) {
+    grid-template-columns: 1fr;
+    max-width: 20rem;
+  }
 }
 
 .feature-item {
@@ -414,6 +488,11 @@ main:focus-visible {
   span {
     font-size: .9rem;
     color: $color-text-muted;
+    overflow-wrap: break-word;
+  }
+  
+  @media (max-width: 63.99rem) {
+    justify-content: center;
   }
 }
 
@@ -423,10 +502,18 @@ main:focus-visible {
   flex-direction: column;
   gap: 2rem;
   min-width: 0;
+  max-width: 100%;
+  
+  @media (max-width: 63.99rem) {
+    max-width: 32rem;
+    width: 100%;
+  }
 }
 
 .devices-container {
   position: relative;
+  width: 100%;
+  max-width: 100%;
   
   .devices-image,
   .devices-combined {
@@ -437,38 +524,61 @@ main:focus-visible {
 }
 
 .terminal-float {
-  position: absolute;
-  top: 50%;
-  right: -2rem;
-  transform: translateY(-50%);
-  width: 16rem;
+  width: 100%;
+  max-width: 16rem;
   height: auto;
   filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.3));
+  margin-top: 1rem;
   
   @media (prefers-reduced-motion: no-preference) {
     animation: float 3s ease-in-out infinite;
   }
   
+  @media (min-width: 64rem) {
+    position: absolute;
+    top: 50%;
+    right: -1rem;
+    transform: translateY(-50%);
+    margin-top: 0;
+  }
+  
+  @media (min-width: 80rem) {
+    right: -2rem;
+  }
+  
   @media (max-width: 63.99rem) {
-    display: none;
+    margin-inline: auto;
   }
 }
 
 .terminal-window {
-  position: absolute;
-  top: 50%;
-  right: -2rem;
-  transform: translateY(-50%);
-  width: 16rem;
+  width: 100%;
+  max-width: 16rem;
   height: auto;
   filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.3));
+  margin-top: 1rem;
+  position: relative;
   
   @media (prefers-reduced-motion: no-preference) {
     animation: float 3s ease-in-out infinite;
   }
   
+  @media (min-width: 64rem) {
+    position: absolute;
+    top: 50%;
+    right: -1rem;
+    transform: translateY(-50%);
+    margin-top: 0;
+  }
+  
+  @media (min-width: 80rem) {
+    right: -2rem;
+  }
+  
   @media (max-width: 63.99rem) {
-    display: none;
+    margin-inline: auto;
+    position: static;
+    transform: none;
   }
   
   .terminal-svg-bg {
@@ -553,6 +663,7 @@ main:focus-visible {
   white-space: nowrap;
   overflow: hidden;
   border-right: 2px solid $color-accent;
+  max-width: 100%;
   
   @media (prefers-reduced-motion: no-preference) {
     animation: 
@@ -571,6 +682,15 @@ main:focus-visible {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 1rem;
+  
+  @media (max-width: 63.99rem) {
+    max-width: 28rem;
+  }
+  
+  @media (max-width: 47.99rem) {
+    grid-template-columns: 1fr;
+    max-width: 20rem;
+  }
 }
 
 .stat-tile {
@@ -848,7 +968,11 @@ h3 {
   display: flex; 
   flex-wrap: wrap; 
   gap: .75rem; 
-  margin-top: 2rem; 
+  margin-top: 2rem;
+  
+  @media (max-width: 63.99rem) {
+    justify-content: center;
+  }
 }
 
 .button { 
@@ -1572,6 +1696,15 @@ ul {
   50% {
     transform: translateY(calc(-50% - 10px));
   }
+  
+  @media (max-width: 63.99rem) {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
 }
 
 @keyframes glow {
@@ -1656,12 +1789,15 @@ ul {
 
 @media (max-width: 63.99rem) { 
   .hero { 
-    padding: 4rem 0;
-    min-height: 0;
+    padding: 3rem 0;
+    min-height: auto;
+    max-height: none;
     
     .wrap {
       grid-template-columns: 1fr;
-      gap: 3rem;
+      gap: 2.5rem;
+      justify-items: center;
+      text-align: center;
     }
   }
   
@@ -1674,13 +1810,17 @@ ul {
   }
   
   .terminal-window {
-    position: relative;
-    top: auto;
-    right: auto;
+    position: static;
     transform: none;
+    margin-inline: auto;
     width: 100%;
     max-width: 28rem;
-    margin: 0 auto;
+  }
+  
+  .terminal-float {
+    position: static;
+    transform: none;
+    margin-inline: auto;
   }
 }
 
@@ -1715,7 +1855,7 @@ ul {
   }
   
   .hero { 
-    padding: 3rem 0;
+    padding: 2.5rem 0;
     
     .wrap {
       grid-template-columns: 1fr;
@@ -1724,10 +1864,14 @@ ul {
   }
   
   .hero-headline {
-    font-size: clamp(2rem, 8vw, 2.8rem);
+    font-size: clamp(1.75rem, 8vw, 2.5rem);
   }
   
   .terminal-window {
+    max-width: 100%;
+  }
+  
+  .terminal-float {
     max-width: 100%;
   }
   
