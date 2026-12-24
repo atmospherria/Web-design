@@ -27,10 +27,6 @@ IF @ExpectedDatabase IS NULL
    OR DB_ID() IS NULL
    OR DB_NAME() COLLATE Latin1_General_100_BIN2 <> @ExpectedDatabase COLLATE Latin1_General_100_BIN2
    OR DATALENGTH(DB_NAME()) <> DATALENGTH(@ExpectedDatabase)
-   -- DB_ID() > 4 is a heuristic from on-premises SQL Server where system databases have IDs 1-4.
-   -- Azure SQL Database user databases may have varying IDs; this check may need adjustment.
-   -- The primary guard is the database name match above.
-   OR DB_ID() <= 4
     THROW 51051, 'Target database mismatch or missing explicit production seed confirmation.', 1;
 
 -- Metadata visibility is required to verify tables and their triggers.
@@ -198,6 +194,13 @@ BEGIN TRY
         WHERE [Company] IN (N'EPAM Systems', N'ITExpert', N'BanzaIT (TSI)')
         GROUP BY [Company], YEAR([StartDate]), MONTH([StartDate])
         HAVING COUNT(*) > 1
+    )
+    OR EXISTS (
+        SELECT 1
+        FROM [portfolio_demo].[Experience] WITH (UPDLOCK, HOLDLOCK)
+        WHERE ([Company] = N'EPAM Systems' AND [StartDate] >= '2022-05-01' AND [StartDate] < '2022-06-01' AND [StartDate] <> '2022-05-01')
+           OR ([Company] = N'ITExpert' AND [StartDate] >= '2021-07-01' AND [StartDate] < '2021-08-01' AND [StartDate] <> '2021-07-01')
+           OR ([Company] = N'BanzaIT (TSI)' AND [StartDate] >= '2019-03-01' AND [StartDate] < '2019-04-01' AND [StartDate] <> '2019-03-01')
     )
         THROW 51060, 'Experience table contains ambiguous rows with same Company and StartDate; manual review required.', 1;
 
