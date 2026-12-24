@@ -394,6 +394,32 @@ main:focus-visible {
   }
 }
 
+// Hero-specific headline alignment overrides
+.hero .hero-headline {
+  // Align to SVG device edges using calculated insets
+  margin-left: calc(-2.7865%);
+  margin-right: calc(-2.889%);
+  padding-left: 2.7865%;
+  padding-right: 2.889%;
+  
+  // Override any max-width constraints in hero context
+  max-width: none;
+  
+  // Preserve line-only structure
+  .line {
+    display: block;
+  }
+  
+  // Reset centering at mobile breakpoints
+  @media (max-width: 63.99rem) {
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 0;
+    padding-right: 0;
+    text-align: center;
+  }
+}
+
 .hero-subline {
   font-size: clamp(1.05rem, 1.8vw, 1.3rem);
   line-height: 1.5;
@@ -478,10 +504,11 @@ main:focus-visible {
   gap: clamp(1.5rem, 3vw, 2rem);
   min-width: 0;
   flex: 1 1 min(100%, 28rem);
-  max-width: min(100%, 32rem);
+  max-width: 100%;
   
   @media (max-width: 63.99rem) {
     margin-inline: auto;
+    max-width: min(100%, 32rem);
   }
 }
 
