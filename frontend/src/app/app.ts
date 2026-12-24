@@ -129,7 +129,6 @@ export class AppComponent implements OnInit, OnDestroy {
   @ViewChildren('menuToggle') menuToggleQuery!: QueryList<ElementRef<HTMLButtonElement>>;
 
   ngOnInit(): void {
-    this.viewportScroller.setOffset([0, 80]);
     this.prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     this.scrollSub = fromEvent(window, 'scroll')
