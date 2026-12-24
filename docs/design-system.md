@@ -35,7 +35,7 @@ The SCSS partial is the source for the following provisional values. It emits no
 
 System sans for prose and headings; system monospace for short labels, filenames and code-like ornament. Body `1rem` / `1.6`; small `0.875rem`; heading `clamp(1.75rem, 3vw, 2.75rem)`; hero `clamp(2.5rem, 6vw, 5rem)` with heading line-height `1.1`. Use real text, not text embedded in imagery. Avoid using editor syntax coloring as the sole means of conveying meaning.
 
-Spacing scale in rem: 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6 (`$space-1` through `$space-24` as defined in the partial). Proposed card radius `0.75rem`, small control radius `0.375rem`, pill radius `9999px`; max content width `88rem` (note: all older references to 72rem are superseded by this value); gutters `1rem` mobile and `2rem` at tablet and above. Proposed target size `2.75rem` minimum in both dimensions for controls. Use `box-sizing: border-box` in the application if consistent with its existing reset.
+Spacing scale in rem: 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6 (`$space-1` through `$space-24` as defined in the partial). Proposed card radius `0.75rem`, small control radius `0.375rem`, pill radius `9999px`; max content width `88rem`; gutters `1rem` mobile and `2rem` at tablet and above. Proposed target size `2.75rem` minimum in both dimensions for controls. Use `box-sizing: border-box` in the application if consistent with its existing reset.
 
 ## Page and components
 
@@ -57,7 +57,7 @@ Navigation transforms from default to compact/sticky state on scroll. Requiremen
 
 Ensure the sticky navigation does not interfere with skip links, maintains legible contrast against varied content underneath the translucent background, and respects reduced-motion preferences by removing or significantly shortening transition duration under `prefers-reduced-motion: reduce`.
 
-- **Hero:** one H1 identifying the portfolio and a concise introduction. Primary action links to projects; secondary action links to contact. Includes device mockups showcasing work (using assets from `frontend/src/assets/portfolio/`), floating decorative elements, and stat tiles displaying key metrics as specified in the primary specification. Avoid fabricated achievements or metrics.
+- **Hero:** one H1 with the approved slogan "FROM BLUEPRINT / TO BROWSER / WITH PURPOSE" (with "TO BROWSER" styled in the accent color `#40E69A`), followed by the subline "Clear interfaces, careful engineering, and attention to the details people use." Primary action links to projects; secondary action links to contact. Includes device mockups showcasing work (using assets from `frontend/src/assets/portfolio/`), floating decorative elements, and stat tiles displaying key metrics as specified in the primary specification. Avoid fabricated achievements or metrics.
 - **About:** H2, brief plain-language introduction and optional supporting facts. Use actual approved content when available.
 - **Skills:** H2 and meaningful grouped lists. Use text labels rather than proficiency percentages unless supported by real data.
 - **Projects:** H2 followed by a semantic list of `<article>` cards. Each card has a heading, brief summary, optional technology list, a plainly visible "Fictional demo" label, and a clearly named link to its detail (for example, "View project: [title]"). Editor-style chrome may include a filename-like caption and decorative window dots; mark decorative elements hidden from assistive technology. Do not nest interactive elements or make an entire card a button containing links.
@@ -74,8 +74,6 @@ These min-width thresholds are provisional and match the partial: mobile below `
 - **Tablet (48rem to below 64rem):** 2rem gutters; **2 project columns** when cards remain readable; hero and about may split into two columns when content fits.
 - **Desktop (64rem to below 80rem):** center content within 88rem, 2rem gutters; use a balanced hero split and **3 project columns** when card content fits. Keep reading order identical to DOM order. Avoid fixed card heights that clip translated or enlarged text.
 - **Wide screen (80rem and above):** center content within 88rem, 2rem gutters; use a balanced hero split and **4 project columns** when card content fits. Ensure cards remain readable and functional at this column density; prioritize content clarity over maximizing column count. Maintain identical reading order to DOM order and avoid fixed card heights that clip translated or enlarged text.
-
-All older references to max content width of 72rem are superseded by the updated 88rem value.
 
 ## Interactions and states
 
@@ -116,3 +114,4 @@ Frontend owns implementation and integration; product confirms copy, real projec
 6. The SCSS partial is integrated only if supported by the agreed frontend setup; verify compilation and any consumer-specific overrides. This artifact by itself does not style the application.
 7. Hero device mockups, floating elements, and stat tiles are implemented using assets from `frontend/src/assets/portfolio/` and follow specifications in `visual-handoff.md`.
 8. Sticky navigation behavior functions as specified; navigation transitions correctly between default (5rem) and compact (3.5rem) states at the 100px scroll threshold, applies translucent background with backdrop blur, and uses pill-shaped navigation items (Home, About, Skills, Projects, Contact) with appropriate transitions (220ms). Animations and ambient effects enhance the experience without blocking content access.
+9. Hero displays the approved slogan "FROM BLUEPRINT / TO BROWSER / WITH PURPOSE" with "TO BROWSER" styled in the accent color, followed by the subline "Clear interfaces, careful engineering, and attention to the details people use."
