@@ -5,6 +5,49 @@ using Portfolio.Api;
 
 var builder = WebApplication.CreateBuilder(args);
 
+const string portfolioKey = "ConnectionStrings:Portfolio";
+var isProduction = builder.Environment.IsProduction();
+bool? secretFilePresent = null;
+var secretFilePortfolioStatus = "MissingFile";
+
+if (isProduction)
+{
+    try
+    {
+        using var secretFile = File.OpenRead("/etc/secrets/appsettings.json");
+        secretFilePresent = true;
+
+        using var secretConfiguration = new ConfigurationManager();
+        secretConfiguration.AddJsonStream(secretFile);
+        var jsonProvider = ((IConfigurationRoot)secretConfiguration).Providers.Last();
+
+        // Overlay only Portfolio, after the default providers. Leave host settings alone.
+        if (jsonProvider.TryGet(portfolioKey, out var secretPortfolio))
+        {
+            builder.Configuration.AddInMemoryCollection(
+                new Dictionary<string, string?> { [portfolioKey] = secretPortfolio });
+            secretFilePortfolioStatus = IsPortfolioConfigured(secretPortfolio)
+                ? "Configured"
+                : "Unconfigured";
+        }
+        else
+        {
+            secretFilePortfolioStatus = "MissingSetting";
+        }
+    }
+    catch (Exception ex) when (secretFilePresent is null &&
+        ex is (FileNotFoundException or DirectoryNotFoundException))
+    {
+        secretFilePresent = false;
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or
+        FormatException or System.Text.Json.JsonException)
+    {
+        // Parser exceptions can contain file content. Keep only a fixed status.
+        secretFilePortfolioStatus = "LoadFailed";
+    }
+}
+
 if (int.TryParse(Environment.GetEnvironmentVariable("PORT"), out var port) &&
     port is > 0 and <= 65535)
 {
@@ -47,6 +90,18 @@ builder.Services.AddDbContext<PortfolioDbContext>(options =>
 builder.Services.AddScoped<PortfolioReader>();
 
 var app = builder.Build();
+
+if (isProduction)
+{
+    app.Logger.Log(
+        secretFilePortfolioStatus == "LoadFailed" ? LogLevel.Warning : LogLevel.Information,
+        "Portfolio startup configuration: secret file present: {SecretFilePresent}; " +
+        "secret file Portfolio status: {SecretFilePortfolioStatus}; " +
+        "effective Portfolio configured: {PortfolioConfigured}.",
+        secretFilePresent is null ? "Unknown" : secretFilePresent.Value ? "Yes" : "No",
+        secretFilePortfolioStatus,
+        IsPortfolioConfigured(app.Configuration.GetConnectionString("Portfolio")));
+}
 
 // API responses must not be cached.
 app.Use(async (context, next) =>
@@ -204,7 +259,6 @@ api.MapGet(
 
         var reader =
             context.RequestServices.GetRequiredService<PortfolioReader>();
-
         var project = await reader.Project(slug, ct);
 
         return project is null
@@ -213,6 +267,11 @@ api.MapGet(
     });
 
 app.Run();
+
+static bool IsPortfolioConfigured(string? value) =>
+    !string.IsNullOrWhiteSpace(value) &&
+    !string.Equals(value.Trim(), "REPLACE_WITH_AZURE_SQL_CONNECTION_STRING",
+        StringComparison.Ordinal);
 
 static bool IsKnownFailure(Exception exception)
 {
