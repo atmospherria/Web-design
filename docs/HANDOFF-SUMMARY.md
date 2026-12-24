@@ -3,7 +3,7 @@
 ## Handoff Status: COMPLETE ✓
 
 **Branch:** team-test-02  
-**Latest Commit:** 34e8f13774710048b87403078e42c499b15908f6  
+**Latest Commit:** 5f8713d656c0962588636ca84caa13764e71cefd  
 **Date:** 2024-12-24  
 **Designer:** UI/UX & Animation Specialist  
 **Target:** Frontend Engineer
@@ -19,11 +19,13 @@ The complete visual design handoff for the CyberCode Portfolio is ready for impl
 - **Visual elements:** Device mockups (laptop, tablet, phone), floating terminal/code panels, stat tiles
 - **Four feature items:** Fast & Scalable, Clean & Secure, Modern Stack, Client Focused
 - **Editor-style project cards** with chrome dots and "Fictional demo" badges
-- **Sticky navigation** with compact scroll behavior
+- **Pill-shaped sticky navigation** with compact scroll behavior
 - **Comprehensive animations** with reduced-motion support
-- **Full responsive layouts** for mobile, tablet, and desktop
+- **Full responsive layouts** for mobile, tablet, desktop, and wide viewports
 
 All visual assets are **original generated artwork**. No stock, third-party, or remote assets used.
+
+**All previous references to 72rem max-width are superseded by 88rem. No PNG device mockups exist; use SVG sources only.**
 
 ---
 
@@ -52,7 +54,7 @@ Contains:
 
 Contains:
 - Precise layout measurements for all sections
-- Breakpoint strategy (mobile <768px, tablet 768-1023px, desktop ≥1024px)
+- Breakpoint strategy (mobile <768px, tablet 768-1023px, desktop 1024-1279px, wide ≥1280px)
 - ASCII layout diagrams for each viewport
 - Grid and flexbox specifications
 - Container and spacing calculations
@@ -129,28 +131,7 @@ Contains:
 
 ## Visual Assets
 
-### Generated Images (AI-Generated, Original Artwork)
-
-**Note:** Generated images are available from the design handoff session. Frontend Engineer must save these to the repository per the asset manifest.
-
-#### Device Mockups
-- `laptop-mockup.png` - Perspective laptop with mint edge lighting (~800×600px)
-- `tablet-mockup.png` - Tablet showing portfolio interface (~600×800px)
-- `phone-mockup.png` - Mobile device mockup (~400×800px)
-
-#### Decorative Elements
-- `terminal-window.png` - Semi-transparent floating terminal (~400×300px)
-- `about-syntax-panel.png` - About() code syntax panel (~350×250px)
-- `logo-badge.png` - Square neon outline logo (100×100px)
-- `network-texture.png` - Tileable code/network background (400×400px)
-
-#### Icons
-- `feature-icons.png` - Four feature icons composite
-
-#### Project Placeholders
-- `project-placeholder-1.png` - Geometric abstract (600×400px)
-- `project-placeholder-2.png` - Grid pattern (600×400px)
-- `project-placeholder-3.png` - Flowing lines (600×400px)
+**IMPORTANT: Previous handoff referenced PNG files. All device mockups, terminal, and project artwork are now provided as editable SVG sources committed to the repository. No PNG bytes are available or required.**
 
 ### Editable SVG Sources (Committed to Repository)
 
@@ -165,6 +146,33 @@ Contains:
 ✓ **frontend/src/assets/portfolio/svg/network-texture.svg**
 - Vector network pattern, tileable
 - Editable pattern density, colors, opacity
+
+✓ **frontend/src/assets/portfolio/svg/devices-combined.svg**
+- Laptop, tablet, and phone device mockups with portfolio previews
+- Shows emerald three-line title, nav, shapes, and card previews
+- Perspective laptop with mint edge lighting
+- Fully editable vector artwork
+
+✓ **frontend/src/assets/portfolio/svg/terminal-window.svg**
+- Translucent terminal frame with HTML code
+- Includes "I TURN IDEAS INTO INTERFACES" text
+- Semi-transparent floating terminal panel
+- Fully editable vector artwork
+
+✓ **frontend/src/assets/portfolio/svg/project-abstract-1.svg**
+- Geometric hexagon composition
+- Project placeholder artwork
+- Fully editable vector
+
+✓ **frontend/src/assets/portfolio/svg/project-abstract-2.svg**
+- Flowing data streams composition
+- Project placeholder artwork
+- Fully editable vector
+
+✓ **frontend/src/assets/portfolio/svg/nav-utility-icons.svg**
+- Navigation and utility icon symbols
+- Menu, close, external link, and other UI icons
+- Fully editable vector symbols
 
 ---
 
@@ -206,10 +214,13 @@ $space-24: 6rem;     // 96px
 
 ### Layout
 ```scss
-$content-max: 72rem;           // 1152px max width
+$content-max: 88rem;           // 1408px max width
 $gutter-mobile: 1rem;          // 16px mobile gutters
 $gutter-wide: 2rem;            // 32px tablet+ gutters
 $target-min: 2.75rem;          // 44px minimum touch target
+$breakpoint-wide: 80rem;       // 1280px wide viewport breakpoint
+$nav-height-default: 5rem;     // 80px default navigation height
+$nav-height-compact: 3.5rem;   // 56px compact navigation height
 ```
 
 ### Motion
@@ -251,23 +262,27 @@ INTERFACES
 - Text: #CCFCE0
 - Never claim fictional projects are real work
 
-### Sticky Navigation
+### Sticky Navigation (Pill-Shaped)
 - Default height: 5rem (80px)
-- Sticky height: 3.5rem (56px)
+- Compact height: 3.5rem (56px)
 - Trigger: scroll > 100px
 - Background: rgba(8, 13, 11, 0.9)
 - Backdrop filter: blur(12px)
 - Transition: 220ms
+- Navigation items styled as pill-shaped buttons in compact mode
+- Active section highlighted with emerald accent
 
 ### Responsive Breakpoints
 - **Mobile:** < 48rem (768px)
 - **Tablet:** 48rem - 63.99rem (768-1023px)
-- **Desktop:** ≥ 64rem (1024px+)
+- **Desktop:** 64rem - 79.99rem (1024-1279px)
+- **Wide:** ≥ 80rem (1280px+)
 
 ### Project Grid Columns
-- Desktop: 3 columns (or 4 if content fits)
-- Tablet: 2 columns
-- Mobile: 1 column
+- **Mobile:** 1 column
+- **Tablet:** 2 columns
+- **Desktop:** 3 columns
+- **Wide (≥80rem):** 4 columns
 
 ---
 
@@ -281,19 +296,22 @@ INTERFACES
 - All elements visible by default if JS fails
 
 ### Ambient Animations (no-preference, bounded)
-- Floating terminal/panels: Subtle vertical float, 3s ease-in-out infinite
-- Stat tile glow: Pulse box-shadow, 2s ease-in-out infinite
-- Online indicator: Opacity pulse, 2s ease-in-out infinite
+- Floating terminal/panels: Subtle vertical float, ≤5s ease-in-out infinite with pause control
+- Stat tile glow: Pulse box-shadow, ≤5s ease-in-out infinite with pause control
+- Online indicator: Opacity pulse, ≤5s ease-in-out infinite with pause control
+- No flashing effects
+- All ambient effects respect reduced-motion preference
 
 ### Hover/Focus Transitions (all motion preferences)
 - Project cards: Border color 150ms, transform 220ms
 - Buttons: Background/border 150ms, transform 150ms
 - Links: Color 150ms
 
-### Scroll Reveals (no-preference, optional)
+### Scroll Reveals (no-preference only, staggered)
 - Project cards: Staggered fade-in with IntersectionObserver
 - Delay: 100ms per card
 - Threshold: 0.1
+- Only active for users with no motion preference
 
 ### Reduced Motion Override
 ```scss
@@ -358,24 +376,22 @@ INTERFACES
 ## Implementation Workflow
 
 ### Phase 1: Asset Integration (Frontend Engineer)
-1. ✓ SVG files already committed to repository
-2. Save generated PNG images to `frontend/src/assets/portfolio/` per manifest
-3. Optimize images (target: <100KB per device mockup)
-4. Generate WebP versions with PNG fallback
-5. Configure Angular asset pipeline in `angular.json`
-6. Test asset loading
+1. ✓ All SVG files committed to repository
+2. Configure Angular asset pipeline in `angular.json`
+3. Test SVG asset loading
+4. Verify SVG rendering in all target browsers
 
 ### Phase 2: Design Tokens & Base Styles (Frontend Engineer)
 1. ✓ Tokens already defined in `frontend/src/styles/_tokens.scss`
 2. Update `frontend/src/styles.scss` with new component styles
-3. Implement responsive container (`.wrap`)
+3. Implement responsive container (`.wrap`) with 88rem max-width
 4. Implement section spacing (`.section`)
 5. Implement focus indicators
 6. Test base styles
 
 ### Phase 3: Component Implementation (Frontend Engineer)
-1. Update navigation with sticky behavior
-2. Implement hero section with device mockups
+1. Update navigation with pill-shaped sticky behavior
+2. Implement hero section with SVG device mockups
 3. Implement feature items with SVG icons
 4. Update project cards with editor chrome
 5. Implement stat tiles with glow effect
@@ -384,17 +400,17 @@ INTERFACES
 
 ### Phase 4: Responsive Behavior (Frontend Engineer)
 1. Implement mobile navigation menu
-2. Implement responsive layouts per breakpoint specs
-3. Test at 320px, 768px, 1024px, 1920px
+2. Implement responsive layouts per breakpoint specs (mobile, tablet, desktop, wide)
+3. Test at 320px, 768px, 1024px, 1280px, 1920px
 4. Test at 200% zoom
 5. Test orientation changes
 6. Fix any overflow issues
 
 ### Phase 5: Animation & Motion (Frontend Engineer)
-1. Implement hero entrance animations
-2. Implement ambient animations (floating, glow, pulse)
+1. Implement hero entrance animations (≤800ms total)
+2. Implement ambient animations (≤5s with pause controls, no flashing)
 3. Implement hover/focus transitions
-4. Implement scroll reveals with IntersectionObserver
+4. Implement scroll reveals with IntersectionObserver (no-preference only)
 5. Implement sticky navigation scroll detection
 6. Configure ViewportScroller.setOffset for sticky header
 7. Implement reduced-motion overrides
@@ -421,7 +437,7 @@ INTERFACES
 8. Loading state testing
 
 ### Phase 8: Optimization (Frontend Engineer + DevOps)
-1. Optimize images further if needed
+1. Optimize SVG files if needed
 2. Implement lazy loading
 3. Configure caching headers
 4. Test loading performance
@@ -438,8 +454,9 @@ INTERFACES
 - [ ] Subline exactly: "Thoughtful software, from the first sketch to the final click."
 - [ ] Four feature items with icons and labels visible
 - [ ] "Fictional demo" badge visible on all demo projects
-- [ ] Sticky navigation with compact behavior after scroll
-- [ ] Responsive layouts work at 320px, 768px, 1024px+
+- [ ] Pill-shaped sticky navigation with compact behavior after scroll
+- [ ] Responsive layouts work at 320px, 768px, 1024px, 1280px+
+- [ ] 4-column project grid at wide viewport (≥80rem)
 - [ ] No horizontal overflow at 320px or 200% zoom
 - [ ] Keyboard navigation works, all elements reachable
 - [ ] Visible focus indicators on all interactive elements
@@ -451,26 +468,26 @@ INTERFACES
 - [ ] Decorative elements have aria-hidden or empty alt
 - [ ] Interactive elements have accessible names
 - [ ] Color contrast meets WCAG AA (verify in context)
+- [ ] All SVG assets render correctly
 
 ### SHOULD HAVE (Important)
-- [ ] Device mockups integrated in hero
-- [ ] Floating terminal and syntax panel (desktop)
+- [ ] SVG device mockups integrated in hero
+- [ ] Floating terminal SVG (desktop)
 - [ ] Stat tiles with glowing effect
 - [ ] Editor-style project cards with chrome dots
 - [ ] Smooth scroll behavior (respects reduced-motion)
 - [ ] Hover/focus transitions on cards and buttons
-- [ ] Staggered hero entrance animation (no-preference)
-- [ ] Scroll reveals for project cards (optional)
+- [ ] Staggered hero entrance animation (no-preference, ≤800ms)
+- [ ] Scroll reveals for project cards (no-preference only)
 - [ ] Navigation highlights current section
 - [ ] Mobile menu closes on selection/Escape
-- [ ] Images optimized and lazy-loaded
-- [ ] WebP with PNG fallback
+- [ ] SVG assets lazy-loaded where appropriate
 
 ### COULD HAVE (Nice to Have)
-- [ ] Ambient floating animation on decorative elements
-- [ ] Stat tile glow pulse
-- [ ] Online indicator pulse
-- [ ] Background network texture (very subtle)
+- [ ] Ambient floating animation on decorative elements (≤5s, pause control)
+- [ ] Stat tile glow pulse (≤5s, pause control)
+- [ ] Online indicator pulse (≤5s, pause control)
+- [ ] Background network texture SVG (very subtle)
 - [ ] Route transition animations
 
 ---
@@ -491,7 +508,7 @@ INTERFACES
 - No performance testing performed (QA will test)
 - Contrast calculations provisional (verify in actual rendering)
 - Animation performance not tested on real devices
-- Generated images are illustrative (may need refinement)
+- Generated SVG images are illustrative (may need refinement)
 - No actual project data or client work included
 - Placeholder content used throughout
 
@@ -527,14 +544,14 @@ INTERFACES
 ## Coordination Points
 
 ### With Lead Architect
-- [ ] Confirm max-width 72rem (maintained from previous spec)
-- [ ] Approve motion specifications and animation approach
-- [ ] Review asset optimization strategy
+- [ ] Confirm max-width 88rem (updated from 72rem)
+- [ ] Approve motion specifications and animation approach (≤800ms entrance, ≤5s ambient)
+- [ ] Review SVG asset strategy
 - [ ] Confirm no new dependencies required (GSAP, etc.)
 
 ### With Frontend Engineer
 - [ ] Review complete specification documents
-- [ ] Save generated PNG images to repository
+- [ ] All SVG assets committed to repository
 - [ ] Implement per workflow phases
 - [ ] Coordinate on technical questions
 - [ ] Report implementation blockers
@@ -548,7 +565,7 @@ INTERFACES
 
 ### With DevOps Engineer
 - [ ] Configure asset caching headers
-- [ ] Optimize image delivery (CDN if available)
+- [ ] Optimize SVG delivery (CDN if available)
 - [ ] Ensure build process includes asset optimization
 - [ ] Test deployment pipeline
 
@@ -557,7 +574,7 @@ INTERFACES
 ## Repository State
 
 **Branch:** team-test-02  
-**Latest Commit:** 34e8f13774710048b87403078e42c499b15908f6  
+**Latest Commit:** 5f8713d656c0962588636ca84caa13764e71cefd  
 **Status:** All design documentation and SVG assets committed
 
 ### Committed Files
@@ -575,26 +592,18 @@ INTERFACES
 - ✓ svg/logo-badge.svg (948 bytes) - Vector logo
 - ✓ svg/feature-icons.svg (1,948 bytes) - Icon symbol definitions
 - ✓ svg/network-texture.svg (1,640 bytes) - Vector background pattern
+- ✓ svg/devices-combined.svg - Device mockups (laptop, tablet, phone)
+- ✓ svg/terminal-window.svg - Translucent terminal frame
+- ✓ svg/project-abstract-1.svg - Geometric hexagon composition
+- ✓ svg/project-abstract-2.svg - Flowing data streams
+- ✓ svg/nav-utility-icons.svg - Navigation and utility icons
 
 **Design Tokens (frontend/src/styles/):**
 - ✓ _tokens.scss (1,896 bytes) - Consistent with specifications
 
-### Pending Files (Generated Images)
+### Visual Asset Sources
 
-Frontend Engineer must save these from design handoff:
-- laptop-mockup.png
-- tablet-mockup.png
-- phone-mockup.png
-- terminal-window.png
-- about-syntax-panel.png
-- logo-badge.png
-- network-texture.png
-- feature-icons.png
-- project-placeholder-1.png
-- project-placeholder-2.png
-- project-placeholder-3.png
-
-**Location:** `frontend/src/assets/portfolio/` subdirectories per manifest
+All visual assets are provided as editable SVG sources committed to the repository under `frontend/src/assets/portfolio/svg/`. No PNG files are available or required. All device mockups, terminal windows, project artwork, icons, and decorative elements are vector-based and fully editable.
 
 ---
 
@@ -602,19 +611,19 @@ Frontend Engineer must save these from design handoff:
 
 ### Immediate (Frontend Engineer)
 1. Review all specification documents
-2. Save generated PNG images to repository per asset manifest
-3. Optimize images and generate WebP versions
-4. Begin Phase 1: Asset Integration
+2. Verify all SVG assets are accessible and render correctly
+3. Begin Phase 1: Asset Integration
+4. Test SVG rendering in target browsers
 
 ### Short Term (Frontend Engineer)
-1. Implement base styles and design tokens
-2. Implement navigation with sticky behavior
-3. Implement hero section with device mockups
-4. Implement project cards with editor chrome
+1. Implement base styles and design tokens (88rem max-width)
+2. Implement pill-shaped navigation with sticky behavior
+3. Implement hero section with SVG device mockups
+4. Implement project cards with editor chrome and 4-column wide layout
 
 ### Medium Term (Frontend Engineer + QA)
-1. Complete all responsive layouts
-2. Implement animations and motion
+1. Complete all responsive layouts (mobile, tablet, desktop, wide)
+2. Implement animations and motion (≤800ms entrance, ≤5s ambient)
 3. Add accessibility attributes
 4. Begin testing
 
@@ -663,10 +672,20 @@ Frontend Engineer must save these from design handoff:
   - Generated images available from design session
   - Ready for implementation
 
+- **v1.1** - 2024-12-24 - Updated asset strategy and specifications
+  - Latest commit: 5f8713d656c0962588636ca84caa13764e71cefd
+  - All visual assets now provided as editable SVG sources
+  - No PNG files available or required
+  - Updated max-width to 88rem
+  - Added wide viewport breakpoint (≥80rem) with 4-column project grid
+  - Updated navigation to pill-shaped design
+  - Refined animation specifications (≤800ms entrance, ≤5s ambient)
+  - Added new SVG assets: devices-combined, terminal-window, project-abstract-1, project-abstract-2, nav-utility-icons
+
 ---
 
-**This handoff is complete and ready for implementation. All specifications are documented, all editable assets are committed, and all generated images are available. Frontend Engineer may proceed with Phase 1: Asset Integration.**
+**This handoff is complete and ready for implementation. All specifications are documented, all visual assets are committed as editable SVG sources, and no PNG files are required. Frontend Engineer may proceed with Phase 1: Asset Integration.**
 
 **No backend, database, API, infrastructure, or test changes are required. This is a pure frontend visual design handoff.**
 
-**All visual assets are original generated artwork. No stock, third-party, or remote assets used.**
+**All visual assets are original generated artwork provided as editable SVG sources. No stock, third-party, remote assets, or PNG files used.**
