@@ -20,7 +20,6 @@ Before running this script, the operator must:
 1. **Verify the target database**:
    - Confirm server endpoint is `webdesign.database.windows.net` using Azure portal
    - Confirm database name is `web_design`
-   - Confirm `DB_ID() > 4` (not a system database)
    - Verify `portfolio_demo` schema exists
 
 2. **Verify permissions**:
@@ -60,8 +59,7 @@ Before running this script, the operator must:
 The script includes multiple safety checks:
 
 - **Fail-closed confirmation**: Both `@ExpectedDatabase` and `@ConfirmProductionSeed` must be explicitly set
-- **Database name verification**: Binary collation and byte-length matching
-- **System database protection**: Rejects `DB_ID() <= 4`
+- **Database name verification**: Binary collation and byte-length matching ensures exact match to `web_design`, inherently excluding system databases
 - **Transaction isolation**: Rejects active caller transactions, uses `XACT_ABORT ON`
 - **Object and column validation**: Verifies target tables and columns exist
 - **Security policy detection**: Rejects row-level security predicates
