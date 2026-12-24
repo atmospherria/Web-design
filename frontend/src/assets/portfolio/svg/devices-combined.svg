@@ -48,12 +48,15 @@
       <circle cx="15" cy="15" r="4" fill="#40e69a" opacity="0.8"/>
       <rect x="30" y="10" width="60" height="10" rx="2" fill="#40e69a" opacity="0.6"/>
       
-      <!-- Hero section with emerald title lines -->
+      <!-- Hero section with new slogan -->
       <rect x="0" y="40" width="500" height="120" fill="#080d0b" opacity="0.95"/>
-      <rect x="20" y="55" width="180" height="12" rx="2" fill="#f0f7f3" opacity="0.9"/>
-      <rect x="20" y="75" width="220" height="12" rx="2" fill="#40e69a" opacity="1" filter="url(#emeraldGlow)"/>
-      <rect x="20" y="95" width="200" height="12" rx="2" fill="#f0f7f3" opacity="0.9"/>
-      <rect x="20" y="115" width="280" height="6" rx="2" fill="#b8c9c0" opacity="0.7"/>
+      <!-- Line 1: FROM BLUEPRINT (white) -->
+      <text x="20" y="72" font-family="Arial, sans-serif" font-size="18" font-weight="600" fill="#f0f7f3" opacity="0.9">FROM BLUEPRINT</text>
+      <!-- Line 2: TO BROWSER (emerald, accented) -->
+      <text x="20" y="97" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#40e69a" opacity="1" filter="url(#emeraldGlow)">TO BROWSER</text>
+      <!-- Line 3: WITH PURPOSE (white) -->
+      <text x="20" y="122" font-family="Arial, sans-serif" font-size="18" font-weight="600" fill="#f0f7f3" opacity="0.9">WITH PURPOSE</text>
+      <rect x="20" y="130" width="280" height="6" rx="2" fill="#b8c9c0" opacity="0.7"/>
       
       <!-- Navigation dots -->
       <circle cx="320" cy="70" r="3" fill="#40e69a" opacity="0.6"/>
@@ -101,12 +104,15 @@
       <rect x="0" y="0" width="210" height="25" fill="#101916" opacity="0.9"/>
       <circle cx="10" cy="12" r="3" fill="#40e69a" opacity="0.8"/>
       
-      <!-- Hero section -->
+      <!-- Hero section with new slogan -->
       <rect x="0" y="30" width="210" height="80" fill="#080d0b" opacity="0.95"/>
-      <rect x="10" y="40" width="100" height="8" rx="2" fill="#f0f7f3" opacity="0.9"/>
-      <rect x="10" y="52" width="120" height="8" rx="2" fill="#40e69a" opacity="1" filter="url(#emeraldGlow)"/>
-      <rect x="10" y="64" width="110" height="8" rx="2" fill="#f0f7f3" opacity="0.9"/>
-      <rect x="10" y="80" width="150" height="4" rx="2" fill="#b8c9c0" opacity="0.7"/>
+      <!-- Line 1: FROM BLUEPRINT (white) -->
+      <text x="10" y="49" font-family="Arial, sans-serif" font-size="11" font-weight="600" fill="#f0f7f3" opacity="0.9">FROM BLUEPRINT</text>
+      <!-- Line 2: TO BROWSER (emerald, accented) -->
+      <text x="10" y="63" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#40e69a" opacity="1" filter="url(#emeraldGlow)">TO BROWSER</text>
+      <!-- Line 3: WITH PURPOSE (white) -->
+      <text x="10" y="77" font-family="Arial, sans-serif" font-size="11" font-weight="600" fill="#f0f7f3" opacity="0.9">WITH PURPOSE</text>
+      <rect x="10" y="85" width="150" height="4" rx="2" fill="#b8c9c0" opacity="0.7"/>
       
       <!-- Cards (2 columns) -->
       <g transform="translate(0, 120)">
@@ -143,12 +149,15 @@
       <rect x="104" y="6" width="2" height="8" rx="1" fill="#40e69a" opacity="0.8"/>
       <rect x="108" y="6" width="2" height="8" rx="1" fill="#40e69a" opacity="0.8"/>
       
-      <!-- Hero section -->
+      <!-- Hero section with new slogan -->
       <rect x="0" y="25" width="116" height="60" fill="#080d0b" opacity="0.95"/>
-      <rect x="8" y="32" width="60" height="6" rx="1" fill="#f0f7f3" opacity="0.9"/>
-      <rect x="8" y="41" width="70" height="6" rx="1" fill="#40e69a" opacity="1" filter="url(#emeraldGlow)"/>
-      <rect x="8" y="50" width="65" height="6" rx="1" fill="#f0f7f3" opacity="0.9"/>
-      <rect x="8" y="62" width="90" height="3" rx="1" fill="#b8c9c0" opacity="0.7"/>
+      <!-- Line 1: FROM BLUEPRINT (white) -->
+      <text x="8" y="38" font-family="Arial, sans-serif" font-size="7" font-weight="600" fill="#f0f7f3" opacity="0.9">FROM BLUEPRINT</text>
+      <!-- Line 2: TO BROWSER (emerald, accented) -->
+      <text x="8" y="48" font-family="Arial, sans-serif" font-size="7" font-weight="700" fill="#40e69a" opacity="1" filter="url(#emeraldGlow)">TO BROWSER</text>
+      <!-- Line 3: WITH PURPOSE (white) -->
+      <text x="8" y="58" font-family="Arial, sans-serif" font-size="7" font-weight="600" fill="#f0f7f3" opacity="0.9">WITH PURPOSE</text>
+      <rect x="8" y="65" width="90" height="3" rx="1" fill="#b8c9c0" opacity="0.7"/>
       
       <!-- Cards (single column) -->
       <g transform="translate(0, 90)">
