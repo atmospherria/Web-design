@@ -18,19 +18,9 @@
             "assets": [
               "src/assets",
               {
-                "glob": "devices-combined.svg",
+                "glob": "**/*.svg",
                 "input": "src/assets/portfolio/svg",
-                "output": "/assets"
-              },
-              {
-                "glob": "project-abstract-*.svg",
-                "input": "src/assets/portfolio/svg",
-                "output": "/assets"
-              },
-              {
-                "glob": "network-texture.svg",
-                "input": "src/assets/portfolio/svg",
-                "output": "/assets"
+                "output": "/assets/portfolio/svg"
               }
             ]
           },
