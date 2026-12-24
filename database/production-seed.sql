@@ -17,7 +17,7 @@ SET XACT_ABORT ON;
 -- Intended target: webdesign.database.windows.net (operator verifies endpoint independently).
 -- Database: web_design
 -- Schema: portfolio_demo
-DECLARE @ExpectedDatabase sysname = NULL;
+DECLARE @ExpectedDatabase sysname = N'web_design';
 DECLARE @ConfirmProductionSeed bit = 0;
 
 IF @ExpectedDatabase IS NULL
@@ -27,6 +27,9 @@ IF @ExpectedDatabase IS NULL
    OR DB_ID() IS NULL
    OR DB_NAME() COLLATE Latin1_General_100_BIN2 <> @ExpectedDatabase COLLATE Latin1_General_100_BIN2
    OR DATALENGTH(DB_NAME()) <> DATALENGTH(@ExpectedDatabase)
+   -- DB_ID() > 4 is a heuristic from on-premises SQL Server where system databases have IDs 1-4.
+   -- Azure SQL Database user databases may have varying IDs; this check may need adjustment.
+   -- The primary guard is the database name match above.
    OR DB_ID() <= 4
     THROW 51051, 'Target database mismatch or missing explicit production seed confirmation.', 1;
 
@@ -78,7 +81,7 @@ BEGIN TRY
            WHERE object_id = OBJECT_ID(N'[portfolio_demo].[Skill]', N'U')
        )
        OR (SELECT COUNT(*) FROM sys.columns
-           WHERE object_id = OBJECT_ID(N'[portfolio_demo].[Experience]', N'U')) <> 5
+           WHERE object_id = OBJECT_ID(N'[portfolio_demo].[Experience]', N'U')) <> 6
        OR EXISTS (
            SELECT name
            FROM (VALUES (N'Id'), (N'Company'), (N'RoleTitle'), (N'Summary'), (N'StartDate'), (N'EndDate')) AS expected(name)
@@ -105,6 +108,11 @@ BEGIN TRY
     IF NOT EXISTS (SELECT 1 FROM [portfolio_demo].[Profile] WITH (UPDLOCK, HOLDLOCK) WHERE [Id] = 1)
         THROW 51059, 'Profile Id=1 does not exist; production seed refused.', 1;
 
+    -- Declare table variables to capture OUTPUT results.
+    DECLARE @ProfileOutput TABLE ([Id] int);
+    DECLARE @SkillOutput TABLE ([Action] nvarchar(10));
+    DECLARE @ExperienceOutput TABLE ([Action] nvarchar(10));
+
     -- Update Profile Id=1: preserve DisplayName, update Headline, Bio, ContactEmail.
     -- DisplayName remains as-is per owner instruction.
     UPDATE [portfolio_demo].[Profile]
@@ -112,9 +120,8 @@ BEGIN TRY
         [Headline] = N'Full-stack Software Engineer · ASP.NET Core and Creatio CRM',
         [Bio] = N'Full-stack software engineer with experience in ASP.NET Core, Creatio CRM, and microservices. I build web applications and automate business processes. I hold a master''s degree in Software Engineering from National Aviation University.',
         [ContactEmail] = N'tnstp35@gmail.com'
+    OUTPUT INSERTED.[Id] INTO @ProfileOutput([Id])
     WHERE [Id] = 1;
-
-    DECLARE @ProfileUpdateCount int = @@ROWCOUNT;
 
     -- Insert or update Skills. Match on unique Name, preserve existing Id.
     -- Use MERGE for idempotent upsert with concurrency protection.
@@ -173,16 +180,26 @@ BEGIN TRY
             [SortOrder] = source.[SortOrder]
     WHEN NOT MATCHED BY TARGET THEN
         INSERT ([Name], [Category], [SortOrder])
-        VALUES (source.[Name], source.[Category], source.[SortOrder]);
+        VALUES (source.[Name], source.[Category], source.[SortOrder])
+    OUTPUT $action INTO @SkillOutput([Action]);
 
-    DECLARE @SkillInsertCount int = (SELECT COUNT(*) FROM [portfolio_demo].[Skill] WHERE [Name] IN (
-        N'C#', N'JavaScript', N'TypeScript', N'SQL', N'T-SQL', N'HTML', N'CSS', N'XML',
-        N'ASP.NET Core', N'ASP.NET', N'ASP.NET MVC', N'ASP.NET Web API', N'.NET Framework', N'.NET',
-        N'Entity Framework Core', N'Entity Framework', N'Angular', N'AngularJS', N'jQuery', N'WPF', N'LINQ',
-        N'SQL Server', N'PostgreSQL', N'Oracle',
-        N'Creatio CRM', N'Azure (fundamentals)', N'Git', N'GitHub', N'GitLab', N'Visual Studio', N'Jira', N'Jenkins', N'TeamCity',
-        N'REST API', N'Microservices', N'Unit Testing', N'Integration Testing', N'Async Programming', N'Multithreading'
-    ));
+    -- Check for ambiguous Experience records before MERGE.
+    -- Detect multiple rows with same Company and StartDate (exact or year-month collision).
+    IF EXISTS (
+        SELECT [Company], CAST([StartDate] AS date)
+        FROM [portfolio_demo].[Experience] WITH (UPDLOCK, HOLDLOCK)
+        WHERE [Company] IN (N'EPAM Systems', N'ITExpert', N'BanzaIT (TSI)')
+        GROUP BY [Company], CAST([StartDate] AS date)
+        HAVING COUNT(*) > 1
+    )
+    OR EXISTS (
+        SELECT [Company], YEAR([StartDate]), MONTH([StartDate])
+        FROM [portfolio_demo].[Experience] WITH (UPDLOCK, HOLDLOCK)
+        WHERE [Company] IN (N'EPAM Systems', N'ITExpert', N'BanzaIT (TSI)')
+        GROUP BY [Company], YEAR([StartDate]), MONTH([StartDate])
+        HAVING COUNT(*) > 1
+    )
+        THROW 51060, 'Experience table contains ambiguous rows with same Company and StartDate; manual review required.', 1;
 
     -- Insert or update Experience. Match on Company and StartDate as stable key.
     -- Use MERGE for idempotent upsert with concurrency protection.
@@ -201,22 +218,42 @@ BEGIN TRY
             [EndDate] = source.[EndDate]
     WHEN NOT MATCHED BY TARGET THEN
         INSERT ([Company], [RoleTitle], [Summary], [StartDate], [EndDate])
-        VALUES (source.[Company], source.[RoleTitle], source.[Summary], source.[StartDate], source.[EndDate]);
+        VALUES (source.[Company], source.[RoleTitle], source.[Summary], source.[StartDate], source.[EndDate])
+    OUTPUT $action INTO @ExperienceOutput([Action]);
 
-    DECLARE @ExperienceInsertCount int = (SELECT COUNT(*) FROM [portfolio_demo].[Experience] WHERE
+    COMMIT TRANSACTION;
+
+    -- Compute counts from OUTPUT results after successful commit.
+    DECLARE @ProfileUpdateCount int = (SELECT COUNT(*) FROM @ProfileOutput);
+    DECLARE @SkillInsertCount int = (SELECT COUNT(*) FROM @SkillOutput WHERE [Action] = 'INSERT');
+    DECLARE @SkillUpdateCount int = (SELECT COUNT(*) FROM @SkillOutput WHERE [Action] = 'UPDATE');
+    DECLARE @SkillTotalCount int = (SELECT COUNT(*) FROM [portfolio_demo].[Skill] WHERE [Name] IN (
+        N'C#', N'JavaScript', N'TypeScript', N'SQL', N'T-SQL', N'HTML', N'CSS', N'XML',
+        N'ASP.NET Core', N'ASP.NET', N'ASP.NET MVC', N'ASP.NET Web API', N'.NET Framework', N'.NET',
+        N'Entity Framework Core', N'Entity Framework', N'Angular', N'AngularJS', N'jQuery', N'WPF', N'LINQ',
+        N'SQL Server', N'PostgreSQL', N'Oracle',
+        N'Creatio CRM', N'Azure (fundamentals)', N'Git', N'GitHub', N'GitLab', N'Visual Studio', N'Jira', N'Jenkins', N'TeamCity',
+        N'REST API', N'Microservices', N'Unit Testing', N'Integration Testing', N'Async Programming', N'Multithreading'
+    ));
+    DECLARE @ExperienceInsertCount int = (SELECT COUNT(*) FROM @ExperienceOutput WHERE [Action] = 'INSERT');
+    DECLARE @ExperienceUpdateCount int = (SELECT COUNT(*) FROM @ExperienceOutput WHERE [Action] = 'UPDATE');
+    DECLARE @ExperienceTotalCount int = (SELECT COUNT(*) FROM [portfolio_demo].[Experience] WHERE
         ([Company] = N'EPAM Systems' AND [StartDate] = '2022-05-01')
         OR ([Company] = N'ITExpert' AND [StartDate] = '2021-07-01')
         OR ([Company] = N'BanzaIT (TSI)' AND [StartDate] = '2019-03-01')
     );
 
-    -- Report counts for operator verification (not executed by this script).
-    -- Operator should verify: @ProfileUpdateCount = 1, @SkillInsertCount = 39, @ExperienceInsertCount = 3
+    -- Report counts for operator verification.
+    -- Operator should verify: @ProfileUpdateCount = 1, @SkillTotalCount = 39, @ExperienceTotalCount = 3
     PRINT 'Production seed completed successfully.';
-    PRINT 'Profile updates: ' + CAST(@ProfileUpdateCount AS nvarchar(10));
-    PRINT 'Skills present: ' + CAST(@SkillInsertCount AS nvarchar(10)) + ' (expected 39)';
-    PRINT 'Experience records present: ' + CAST(@ExperienceInsertCount AS nvarchar(10)) + ' (expected 3)';
+    PRINT 'Profile updates: ' + CAST(@ProfileUpdateCount AS nvarchar(10)) + ' (expected 1)';
+    PRINT 'Skills inserted: ' + CAST(@SkillInsertCount AS nvarchar(10));
+    PRINT 'Skills updated: ' + CAST(@SkillUpdateCount AS nvarchar(10));
+    PRINT 'Skills present: ' + CAST(@SkillTotalCount AS nvarchar(10)) + ' (expected 39)';
+    PRINT 'Experience inserted: ' + CAST(@ExperienceInsertCount AS nvarchar(10));
+    PRINT 'Experience updated: ' + CAST(@ExperienceUpdateCount AS nvarchar(10));
+    PRINT 'Experience records present: ' + CAST(@ExperienceTotalCount AS nvarchar(10)) + ' (expected 3)';
 
-    COMMIT TRANSACTION;
 END TRY
 BEGIN CATCH
     IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
