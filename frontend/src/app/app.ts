@@ -13,7 +13,7 @@ type State<T> = { status: 'loading' } | { status: 'error'; message: string } | {
   imports: [RouterLink, RouterOutlet],
   template: `
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header" [class.compact]="isCompact()" [class.menu-open]="menuOpen()">
+    <header class="site-header" [class.scrolled]="isCompact()" [class.menu-open]="menuOpen()">
       <div class="header-inner">
         <div class="brand">
           <div class="logo-badge">
@@ -26,35 +26,52 @@ type State<T> = { status: 'loading' } | { status: 'error'; message: string } | {
              (click)="navigateToSection(''); menuOpen.set(false)" 
              [attr.aria-current]="activeSection() === 'home' ? 'page' : null"
              class="nav-item">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-home"/></svg>
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="9 22 9 12 15 12 15 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
             <span>Home</span>
           </a>
           <a routerLink="/" fragment="about" 
              (click)="navigateToSection('about'); menuOpen.set(false)"
              [attr.aria-current]="activeSection() === 'about' ? 'page' : null"
              class="nav-item">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-user"/></svg>
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
             <span>About</span>
           </a>
           <a routerLink="/" fragment="skills" 
              (click)="navigateToSection('skills'); menuOpen.set(false)"
              [attr.aria-current]="activeSection() === 'skills' ? 'page' : null"
              class="nav-item">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-code"/></svg>
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <polyline points="16 18 22 12 16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="8 6 2 12 8 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
             <span>Skills</span>
           </a>
           <a routerLink="/" fragment="projects" 
              (click)="navigateToSection('projects'); menuOpen.set(false)"
              [attr.aria-current]="activeSection() === 'projects' ? 'page' : null"
              class="nav-item">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-grid"/></svg>
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="14" y="3" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="14" y="14" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="3" y="14" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
             <span>Projects</span>
           </a>
           <a routerLink="/" fragment="contact" 
              (click)="navigateToSection('contact'); menuOpen.set(false)"
              [attr.aria-current]="activeSection() === 'contact' ? 'page' : null"
              class="nav-item">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail"/></svg>
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="22,6 12,13 2,6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
             <span>Contact</span>
           </a>
         </nav>
@@ -288,11 +305,6 @@ export class AppComponent implements OnInit, OnDestroy {
             <img src="assets/portfolio/svg/devices-combined.svg" alt="Responsive device mockups" class="devices-combined" />
             
             <div class="terminal-window floating-element">
-              <img src="assets/portfolio/svg/terminal-window.svg" 
-                   alt="" 
-                   aria-hidden="true" 
-                   class="terminal-svg-bg" />
-              
               <div class="terminal-overlay" aria-label="Terminal preview">
                 <div class="terminal-header">
                   <span class="terminal-dots" aria-hidden="true">
