@@ -1,7 +1,8 @@
 import { Component, DestroyRef, ElementRef, HostListener, inject, OnDestroy, OnInit, QueryList, signal, ViewChildren } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink, RouterOutlet, type Routes } from '@angular/router';
-import { fromEvent, Subscription, throttleTime } from 'rxjs';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet, type Routes } from '@angular/router';
+import { ViewportScroller } from '@angular/common';
+import { filter, fromEvent, Subscription, throttleTime } from 'rxjs';
 import { PortfolioApi, errorMessage, safeEmail, safeHttpsUrl, type Portfolio, type Project, type ProjectDetail } from './api';
 
 type State<T> = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; data: T };
@@ -23,35 +24,35 @@ type State<T> = { status: 'loading' } | { status: 'error'; message: string } | {
         
         <nav class="pill-nav" id="primary-nav" aria-label="Primary navigation">
           <a routerLink="/" fragment="" 
-             (click)="menuOpen.set(false)" 
+             (click)="navigateToSection(''); menuOpen.set(false)" 
              [attr.aria-current]="activeSection() === 'home' ? 'page' : null"
              class="nav-item">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-home"/></svg>
             <span>Home</span>
           </a>
           <a routerLink="/" fragment="about" 
-             (click)="menuOpen.set(false)"
+             (click)="navigateToSection('about'); menuOpen.set(false)"
              [attr.aria-current]="activeSection() === 'about' ? 'page' : null"
              class="nav-item">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-user"/></svg>
             <span>About</span>
           </a>
           <a routerLink="/" fragment="skills" 
-             (click)="menuOpen.set(false)"
+             (click)="navigateToSection('skills'); menuOpen.set(false)"
              [attr.aria-current]="activeSection() === 'skills' ? 'page' : null"
              class="nav-item">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-code"/></svg>
             <span>Skills</span>
           </a>
           <a routerLink="/" fragment="projects" 
-             (click)="menuOpen.set(false)"
+             (click)="navigateToSection('projects'); menuOpen.set(false)"
              [attr.aria-current]="activeSection() === 'projects' ? 'page' : null"
              class="nav-item">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-grid"/></svg>
             <span>Projects</span>
           </a>
           <a routerLink="/" fragment="contact" 
-             (click)="menuOpen.set(false)"
+             (click)="navigateToSection('contact'); menuOpen.set(false)"
              [attr.aria-current]="activeSection() === 'contact' ? 'page' : null"
              class="nav-item">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mail"/></svg>
@@ -81,7 +82,7 @@ type State<T> = { status: 'loading' } | { status: 'error'; message: string } | {
     <footer class="site-footer">
       <div class="wrap">
         <span>PORTFOLIO <span class="accent">/</span> SELECTED WORK</span>
-        <a routerLink="/" fragment="projects">Back to projects ↑</a>
+        <a routerLink="/" fragment="projects" (click)="navigateToSection('projects')">Back to projects ↑</a>
       </div>
     </footer>
 
@@ -117,17 +118,36 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly activeSection = signal<string>('home');
   
   private scrollSub?: Subscription;
+  private routerSub?: Subscription;
   private observer?: IntersectionObserver;
   private menuToggleRef?: HTMLButtonElement;
   private destroyRef = inject(DestroyRef);
+  private router = inject(Router);
+  private viewportScroller = inject(ViewportScroller);
 
   @ViewChildren('menuToggle') menuToggleQuery!: QueryList<ElementRef<HTMLButtonElement>>;
 
   ngOnInit(): void {
+    this.viewportScroller.setOffset([0, 80]);
+
     this.scrollSub = fromEvent(window, 'scroll')
       .pipe(throttleTime(100), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.isCompact.set(window.scrollY > 100);
+      });
+
+    this.routerSub = this.router.events
+      .pipe(
+        filter(event => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => {
+        const url = this.router.url;
+        if (url.startsWith('/projects/')) {
+          this.activeSection.set('projects');
+        } else {
+          this.setupScrollSpy();
+        }
       });
 
     this.setupScrollSpy();
@@ -149,10 +169,26 @@ export class AppComponent implements OnInit, OnDestroy {
     this.menuOpen.set(!this.menuOpen());
   }
 
+  navigateToSection(fragment: string): void {
+    if (fragment) {
+      setTimeout(() => {
+        const element = document.getElementById(fragment);
+        if (element) {
+          const y = element.getBoundingClientRect().top + window.pageYOffset - 80;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
+      }, 0);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
   private setupScrollSpy(): void {
+    this.observer?.disconnect();
+
     const options = {
       root: null,
-      rootMargin: '-20% 0px -70% 0px',
+      rootMargin: '-80px 0px -60% 0px',
       threshold: 0
     };
 
@@ -165,10 +201,16 @@ export class AppComponent implements OnInit, OnDestroy {
       });
     }, options);
 
-    setTimeout(() => {
+    const checkAndObserve = () => {
       const sections = document.querySelectorAll('section[id], .hero[id]');
-      sections.forEach(section => this.observer?.observe(section));
-    }, 100);
+      if (sections.length > 0) {
+        sections.forEach(section => this.observer?.observe(section));
+      } else {
+        setTimeout(checkAndObserve, 200);
+      }
+    };
+
+    setTimeout(checkAndObserve, 100);
   }
 }
 
@@ -177,7 +219,7 @@ export class AppComponent implements OnInit, OnDestroy {
   imports: [RouterLink],
   template: `
   <div class="wrap">
-    <section class="hero" id="about" aria-labelledby="hero-title">
+    <section class="hero" id="home" aria-labelledby="hero-title">
       @if (portfolioState(); as state) {
         @if (state.status === 'loading') {
           <div class="hero-copy">
@@ -196,9 +238,7 @@ export class AppComponent implements OnInit, OnDestroy {
         @else {
           <div class="hero-content">
             <div class="hero-copy animate-hero-copy">
-              @if (state.data.profile.displayName) {
-                <p class="owner-name">{{ state.data.profile.displayName }}</p>
-              }
+              <p class="owner-name">{{ state.data.profile.displayName || '—' }}</p>
               <h1 id="hero-title" class="hero-headline">
                 <span class="line">I TURN</span>
                 <span class="line accent-line"><em>IDEAS INTO</em></span>
@@ -206,11 +246,13 @@ export class AppComponent implements OnInit, OnDestroy {
               </h1>
               <p class="hero-subline">Thoughtful software, from the first sketch to the final click.</p>
               
+              <p class="hero-bio">{{ state.data.profile.bio || 'Bio coming soon.' }}</p>
+              
               <div class="actions">
-                <a class="button primary" routerLink="/" fragment="projects">
+                <a class="button primary" routerLink="/" fragment="projects" (click)="scrollToSection('projects')">
                   Explore projects <span aria-hidden="true">↗</span>
                 </a>
-                <a class="button secondary" routerLink="/" fragment="contact">
+                <a class="button secondary" routerLink="/" fragment="contact" (click)="scrollToSection('contact')">
                   Get in touch <span aria-hidden="true">↗</span>
                 </a>
               </div>
@@ -249,13 +291,7 @@ export class AppComponent implements OnInit, OnDestroy {
             </div>
 
             <div class="hero-visual animate-hero-visual">
-              <svg class="devices-combined" viewBox="0 0 600 400" aria-hidden="true">
-                <rect x="50" y="50" width="300" height="200" rx="8" fill="currentColor" opacity="0.1" stroke="currentColor" stroke-width="2"/>
-                <rect x="60" y="70" width="280" height="160" rx="2" fill="currentColor" opacity="0.05"/>
-                <rect x="350" y="100" width="200" height="280" rx="12" fill="currentColor" opacity="0.1" stroke="currentColor" stroke-width="2"/>
-                <rect x="360" y="120" width="180" height="240" rx="2" fill="currentColor" opacity="0.05"/>
-                <circle cx="450" cy="360" r="8" fill="currentColor" opacity="0.3"/>
-              </svg>
+              <img src="/assets/devices-combined.svg" alt="" class="devices-combined" />
               
               <div class="terminal-window floating-element">
                 <div class="terminal-header">
@@ -265,48 +301,45 @@ export class AppComponent implements OnInit, OnDestroy {
                   <span class="terminal-title">~/portfolio</span>
                 </div>
                 <div class="terminal-body">
-                  <p><span class="prompt">$</span> npm run build</p>
-                  <p class="output">Building for production...</p>
-                  <p class="output accent">✓ Build complete</p>
+                  <p><span class="prompt">$</span> cat preview.txt</p>
+                  <p class="output">{{ typedText }}</p>
+                  <p class="output accent">◆</p>
                 </div>
               </div>
             </div>
           </div>
-
-          <div class="stat-tiles animate-stat-tiles">
-            <div class="code-card">
-              <div class="editor-bar">
-                <span class="dots" aria-hidden="true">
-                  <i></i><i></i><i></i>
-                </span>
-                <span>About.tsx</span>
-              </div>
-              <div class="code-content">
-                <pre><code><span class="code-keyword">function</span> <span class="code-function">About</span>() {'{'}
-  <span class="code-keyword">return</span> (
-    <span class="code-tag">&lt;section&gt;</span>
-      <span class="code-tag">&lt;h2&gt;</span>Quick Stats<span class="code-tag">&lt;/h2&gt;</span>
-      <span class="code-tag">&lt;ul&gt;</span>
-        <span class="code-tag">&lt;li&gt;</span>Skills: <span class="code-number">{{ getSkillsCount(state.data) }}</span><span class="code-tag">&lt;/li&gt;</span>
-        <span class="code-tag">&lt;li&gt;</span>Projects: <span class="code-number">{{ getProjectsCount() }}</span><span class="code-tag">&lt;/li&gt;</span>
-        <span class="code-tag">&lt;li&gt;</span>Experience: <span class="code-number">{{ getExperienceCount(state.data) }}</span><span class="code-tag">&lt;/li&gt;</span>
-      <span class="code-tag">&lt;/ul&gt;</span>
-    <span class="code-tag">&lt;/section&gt;</span>
-  );
-{'}'}</code></pre>
-              </div>
-            </div>
-          </div>
-
-          <div class="cta-build-together reveal-on-scroll">
-            <p class="eyebrow">// LET'S COLLABORATE</p>
-            <h2>Let's build together<span class="accent">.</span></h2>
-            <p>Ready to bring your ideas to life? Let's create something remarkable.</p>
-            <a class="button primary" routerLink="/" fragment="contact">
-              Start a conversation <span aria-hidden="true">↗</span>
-            </a>
-          </div>
         }
+      }
+    </section>
+
+    <section class="section about-section" id="about" aria-labelledby="about-title">
+      <div class="section-heading reveal-on-scroll">
+        <div>
+          <p class="eyebrow">// 01 — OVERVIEW</p>
+          <h2 id="about-title">About<span class="accent">.</span></h2>
+        </div>
+        <p>Quick stats at a glance</p>
+      </div>
+      
+      @if (portfolioState(); as state) {
+        <div class="stat-tiles reveal-on-scroll">
+          <div class="stat-tile">
+            <div class="stat-value">{{ getSkillsCount(state) }}</div>
+            <div class="stat-label">Skills</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-value">{{ getProjectsCount() }}</div>
+            <div class="stat-label">Projects</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-value">{{ getExperienceCount(state) }}</div>
+            <div class="stat-label">Experience</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-value">{{ getLinksCount(state) }}</div>
+            <div class="stat-label">Links</div>
+          </div>
+        </div>
       }
     </section>
 
@@ -344,7 +377,7 @@ export class AppComponent implements OnInit, OnDestroy {
     </section>
 
     @if (portfolioState(); as state) {
-      @if (state.status === 'ready') {
+      @if (state.status === 'ready' && state.data.experience.length) {
         <section class="section" id="experience" aria-labelledby="experience-title">
           <div class="section-heading reveal-on-scroll">
             <div>
@@ -353,24 +386,20 @@ export class AppComponent implements OnInit, OnDestroy {
             </div>
           </div>
           
-          @if (state.data.experience.length) {
-            <ul class="experience-list reveal-on-scroll">
-              @for (item of state.data.experience; track item.id) {
-                <li>
-                  <div>
-                    <h3>{{ item.roleTitle }}</h3>
-                    <p class="accent">{{ item.company }}</p>
-                  </div>
-                  <div>
-                    <p>{{ item.summary }}</p>
-                    <p class="muted">{{ item.startDate }} — {{ item.endDate || 'Present' }}</p>
-                  </div>
-                </li>
-              }
-            </ul>
-          } @else {
-            <p class="muted">No experience available yet.</p>
-          }
+          <ul class="experience-list reveal-on-scroll">
+            @for (item of state.data.experience; track item.id) {
+              <li>
+                <div>
+                  <h3>{{ item.roleTitle }}</h3>
+                  <p class="accent">{{ item.company }}</p>
+                </div>
+                <div>
+                  <p>{{ item.summary }}</p>
+                  <p class="muted">{{ item.startDate }} — {{ item.endDate || 'Present' }}</p>
+                </div>
+              </li>
+            }
+          </ul>
         </section>
       }
     }
@@ -386,22 +415,61 @@ export class AppComponent implements OnInit, OnDestroy {
       
       @if (projectsState(); as state) {
         @if (state.status === 'loading') {
-          <p role="status">Loading projects…</p>
+          <div class="project-grid">
+            <div class="project-card-skeleton">
+              <div class="editor-bar">
+                <span class="dots" aria-hidden="true">
+                  <i></i><i></i><i></i>
+                </span>
+                <span>Loading…</span>
+              </div>
+              <div class="card-body">
+                <p role="status">Loading projects…</p>
+              </div>
+            </div>
+          </div>
         }
         @else if (state.status === 'error') {
-          <div>
-            <p role="alert">{{ state.message }}</p>
-            <button class="button secondary" type="button" (click)="loadProjects()">Retry projects</button>
+          <div class="project-grid">
+            <div class="project-card-skeleton">
+              <div class="editor-bar">
+                <span class="dots" aria-hidden="true">
+                  <i></i><i></i><i></i>
+                </span>
+                <span>Error</span>
+              </div>
+              <div class="card-body">
+                <p role="alert">{{ state.message }}</p>
+                <button class="button secondary" type="button" (click)="loadProjects()">Retry projects</button>
+              </div>
+            </div>
           </div>
         }
         @else if (!state.data.length) {
-          <p class="muted">No projects available yet.</p>
+          <div class="project-grid">
+            <div class="project-card-skeleton">
+              <div class="editor-bar">
+                <span class="dots" aria-hidden="true">
+                  <i></i><i></i><i></i>
+                </span>
+                <span>Empty</span>
+              </div>
+              <div class="card-body">
+                <p class="muted">No projects available yet.</p>
+              </div>
+            </div>
+          </div>
         }
         @else {
           <ul class="project-grid">
-            @for (project of state.data; track project.slug) {
+            @for (project of state.data; track project.slug; let idx = $index) {
               <li class="reveal-on-scroll">
                 <article class="project-card">
+                  <img 
+                    [src]="'/assets/project-abstract-' + ((idx % 2) + 1) + '.svg'" 
+                    alt="" 
+                    class="project-artwork" 
+                    aria-hidden="true" />
                   <div class="editor-bar">
                     <span class="dots" aria-hidden="true">
                       <i></i><i></i><i></i>
@@ -445,7 +513,7 @@ export class AppComponent implements OnInit, OnDestroy {
           @if (state.status === 'ready') {
             @if (email(state.data.profile.contactEmail); as address) {
               <a class="button primary" [href]="address">
-                Email {{ state.data.profile.displayName }} <span aria-hidden="true">↗</span>
+                Email {{ state.data.profile.displayName || 'me' }} <span aria-hidden="true">↗</span>
               </a>
             } @else {
               <p class="muted">Email contact is not available.</p>
@@ -474,15 +542,21 @@ export class HomeComponent implements OnInit, OnDestroy {
   private readonly api = inject(PortfolioApi);
   private readonly destroyRef = inject(DestroyRef);
   private observer?: IntersectionObserver;
+  private typeInterval?: ReturnType<typeof setInterval>;
   
   readonly portfolioState = signal<State<Portfolio>>({ status: 'loading' });
   readonly projectsState = signal<State<Project[]>>({ status: 'loading' });
   readonly safeUrl = safeHttpsUrl;
   readonly email = safeEmail;
+  readonly typedText = signal('');
+
+  private readonly fullText = 'Modern web applications with clean architecture';
+  private textIndex = 0;
 
   constructor() {
     this.loadPortfolio();
     this.loadProjects();
+    this.startTypingAnimation();
   }
 
   ngOnInit(): void {
@@ -491,6 +565,9 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.observer?.disconnect();
+    if (this.typeInterval) {
+      clearInterval(this.typeInterval);
+    }
   }
 
   loadPortfolio(): void {
@@ -509,8 +586,21 @@ export class HomeComponent implements OnInit, OnDestroy {
     });
   }
 
-  getSkillsCount(portfolio: Portfolio): string {
-    return portfolio.skills.length > 0 ? portfolio.skills.length.toString() : '—';
+  scrollToSection(fragment: string): void {
+    setTimeout(() => {
+      const element = document.getElementById(fragment);
+      if (element) {
+        const y = element.getBoundingClientRect().top + window.pageYOffset - 80;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }, 0);
+  }
+
+  getSkillsCount(state: State<Portfolio>): string {
+    if (state.status === 'ready') {
+      return state.data.skills.length > 0 ? state.data.skills.length.toString() : '—';
+    }
+    return '—';
   }
 
   getProjectsCount(): string {
@@ -518,13 +608,40 @@ export class HomeComponent implements OnInit, OnDestroy {
     return state.status === 'ready' && state.data.length > 0 ? state.data.length.toString() : '—';
   }
 
-  getExperienceCount(portfolio: Portfolio): string {
-    return portfolio.experience.length > 0 ? portfolio.experience.length.toString() : '—';
+  getExperienceCount(state: State<Portfolio>): string {
+    if (state.status === 'ready') {
+      return state.data.experience.length > 0 ? state.data.experience.length.toString() : '—';
+    }
+    return '—';
+  }
+
+  getLinksCount(state: State<Portfolio>): string {
+    if (state.status === 'ready') {
+      return state.data.links.length > 0 ? state.data.links.length.toString() : '—';
+    }
+    return '—';
+  }
+
+  private startTypingAnimation(): void {
+    this.typeInterval = setInterval(() => {
+      if (this.textIndex < this.fullText.length) {
+        this.typedText.set(this.fullText.substring(0, this.textIndex + 1));
+        this.textIndex++;
+      } else {
+        if (this.typeInterval) {
+          clearInterval(this.typeInterval);
+        }
+      }
+    }, 50);
   }
 
   private setupScrollReveal(): void {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion) {
+      const elements = document.querySelectorAll('.reveal-on-scroll');
+      elements.forEach(el => el.classList.add('revealed'));
+      return;
+    }
 
     const options = {
       root: null,
@@ -536,15 +653,24 @@ export class HomeComponent implements OnInit, OnDestroy {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('revealed');
-          this.observer?.unobserve(entry.target);
         }
       });
     }, options);
 
-    setTimeout(() => {
+    const observeElements = () => {
       const elements = document.querySelectorAll('.reveal-on-scroll');
-      elements.forEach(el => this.observer?.observe(el));
-    }, 100);
+      if (elements.length > 0) {
+        elements.forEach(el => {
+          if (!el.classList.contains('revealed')) {
+            this.observer?.observe(el);
+          }
+        });
+      } else {
+        setTimeout(observeElements, 200);
+      }
+    };
+
+    setTimeout(observeElements, 100);
   }
 }
 
