@@ -422,6 +422,83 @@ nav a {
   }
 }
 
+// Terminal overlay structure
+.terminal-window {
+  position: relative;
+  
+  .terminal-svg-bg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  
+  .terminal-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0.625rem;
+    pointer-events: none;
+  }
+  
+  .terminal-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    font-family: ui-monospace, 'Cascadia Code', monospace;
+    font-size: 0.75rem;
+    color: $color-text-muted;
+  }
+  
+  .terminal-dots {
+    display: flex;
+    gap: 0.35rem;
+    
+    i {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      display: block;
+      
+      &:nth-child(1) { background: #ff5f57; }
+      &:nth-child(2) { background: #ffbd2e; }
+      &:nth-child(3) { background: #28ca42; }
+    }
+  }
+  
+  .terminal-title {
+    flex: 1;
+    text-align: center;
+  }
+  
+  .terminal-body {
+    flex: 1;
+    padding: 1rem 1.25rem;
+    font-family: ui-monospace, 'Cascadia Code', monospace;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: $color-text;
+    
+    p {
+      margin: 0 0 0.5rem;
+    }
+    
+    .prompt {
+      color: $color-accent;
+      margin-right: 0.5rem;
+    }
+    
+    .output {
+      padding-left: 1.5rem;
+      
+      &.accent {
+        color: $color-accent;
+      }
+    }
+  }
+}
+
 // Terminal typing animation
 .terminal-text {
   display: inline-block;
