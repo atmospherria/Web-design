@@ -14,8 +14,8 @@
 
 The complete visual design handoff for the CyberCode Portfolio is ready for implementation. This handoff transforms the current flat dark portfolio interface into a modern, futuristic design with:
 
-- **Hero headline:** "I TURN / IDEAS INTO / INTERFACES" (IDEAS INTO in emerald)
-- **Subline:** "Thoughtful software, from the first sketch to the final click."
+- **Hero headline:** "FROM BLUEPRINT / TO BROWSER / WITH PURPOSE" (TO BROWSER in emerald)
+- **Subline:** "Clear interfaces, careful engineering, and attention to the details people use."
 - **Visual elements:** Device mockups (laptop, tablet, phone), floating terminal/code panels, stat tiles
 - **Four feature items:** Fast & Scalable, Clean & Secure, Modern Stack, Client Focused
 - **Editor-style project cards** with chrome dots and "Fictional demo" badges
@@ -97,9 +97,25 @@ Contains:
 
 **Use for asset integration and optimization.**
 
+#### 5. **docs/motion-specification.md**
+**Comprehensive motion and animation specifications**
+
+Contains:
+- Detailed animation timing and easing functions
+- Motion design principles and reduced-motion support
+- Entrance animations (hero, sections, cards)
+- Ambient animations (floating elements, glows, pulses)
+- Interactive animations (hover, focus, active states)
+- Scroll-triggered animations and reveals
+- Navigation scroll behavior
+- Performance optimization guidelines
+- Testing requirements for all motion preferences
+
+**Use for all animation and motion implementation.**
+
 ### Supporting Documents
 
-#### 5. **docs/design-system.md** (13,619 bytes)
+#### 6. **docs/design-system.md** (13,619 bytes)
 **Updated design system reference**
 
 Contains:
@@ -115,7 +131,7 @@ Contains:
 
 **Updated to reference visual-handoff.md as primary spec and allow new motion specifications.**
 
-#### 6. **frontend/src/assets/portfolio/README.md** (3,202 bytes)
+#### 7. **frontend/src/assets/portfolio/README.md** (3,202 bytes)
 **Asset directory documentation**
 
 Contains:
@@ -138,41 +154,49 @@ Contains:
 ✓ **frontend/src/assets/portfolio/svg/logo-badge.svg**
 - Vector logo with neon glow effect
 - Editable colors, size, glow
+- Used in navigation and footer
 
 ✓ **frontend/src/assets/portfolio/svg/feature-icons.svg**
 - Symbol definitions for four feature icons
 - Symbols: #icon-lightning, #icon-shield, #icon-stack, #icon-people
+- Used in feature items section
 
 ✓ **frontend/src/assets/portfolio/svg/network-texture.svg**
 - Vector network pattern, tileable
 - Editable pattern density, colors, opacity
+- Used as subtle background texture
 
 ✓ **frontend/src/assets/portfolio/svg/devices-combined.svg**
 - Laptop, tablet, and phone device mockups with portfolio previews
 - Shows emerald three-line title, nav, shapes, and card previews
 - Perspective laptop with mint edge lighting
 - Fully editable vector artwork
+- Used in hero section
 
 ✓ **frontend/src/assets/portfolio/svg/terminal-window.svg**
 - Translucent terminal frame with HTML code
-- Includes "I TURN IDEAS INTO INTERFACES" text
+- Includes "FROM BLUEPRINT TO BROWSER WITH PURPOSE" text
 - Semi-transparent floating terminal panel
 - Fully editable vector artwork
+- Used as floating decorative element in hero
 
 ✓ **frontend/src/assets/portfolio/svg/project-abstract-1.svg**
 - Geometric hexagon composition
 - Project placeholder artwork
 - Fully editable vector
+- Used for demo project cards
 
 ✓ **frontend/src/assets/portfolio/svg/project-abstract-2.svg**
 - Flowing data streams composition
 - Project placeholder artwork
 - Fully editable vector
+- Used for demo project cards
 
 ✓ **frontend/src/assets/portfolio/svg/nav-utility-icons.svg**
 - Navigation and utility icon symbols
 - Menu, close, external link, and other UI icons
 - Fully editable vector symbols
+- Used in navigation and interactive elements
 
 ---
 
@@ -236,17 +260,18 @@ $ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
 ### Hero Headline (Exact Text Required)
 ```
-I TURN
-IDEAS INTO    ← This line in emerald (#40E69A)
-INTERFACES
+FROM BLUEPRINT
+TO BROWSER       ← This line in emerald (#40E69A)
+WITH PURPOSE
 ```
 - Bold italic
 - Font size: `clamp(2.8rem, 6vw, 5.6rem)`
 - Line height: 1.05
 - Letter spacing: -0.055em
+- Maximum 3 lines on smallest viewports
 
 ### Subline (Exact Text Required)
-"Thoughtful software, from the first sketch to the final click."
+"Clear interfaces, careful engineering, and attention to the details people use."
 
 ### Four Feature Items (Required)
 1. ⚡ Fast & Scalable
@@ -287,6 +312,8 @@ INTERFACES
 ---
 
 ## Animation Specifications
+
+**Complete specifications in docs/motion-specification.md**
 
 ### Hero Entrance (prefers-reduced-motion: no-preference)
 - Hero copy: Fade up 400ms
@@ -391,12 +418,13 @@ INTERFACES
 
 ### Phase 3: Component Implementation (Frontend Engineer)
 1. Update navigation with pill-shaped sticky behavior
-2. Implement hero section with SVG device mockups
-3. Implement feature items with SVG icons
-4. Update project cards with editor chrome
-5. Implement stat tiles with glow effect
-6. Update all sections per specifications
-7. Test component states
+2. Implement hero section with approved headline "FROM BLUEPRINT / TO BROWSER / WITH PURPOSE"
+3. Integrate SVG device mockups in hero
+4. Implement feature items with SVG icons
+5. Update project cards with editor chrome and 4-column wide layout
+6. Implement stat tiles with glow effect
+7. Update all sections per specifications
+8. Test component states
 
 ### Phase 4: Responsive Behavior (Frontend Engineer)
 1. Implement mobile navigation menu
@@ -407,14 +435,15 @@ INTERFACES
 6. Fix any overflow issues
 
 ### Phase 5: Animation & Motion (Frontend Engineer)
-1. Implement hero entrance animations (≤800ms total)
-2. Implement ambient animations (≤5s with pause controls, no flashing)
-3. Implement hover/focus transitions
-4. Implement scroll reveals with IntersectionObserver (no-preference only)
-5. Implement sticky navigation scroll detection
-6. Configure ViewportScroller.setOffset for sticky header
-7. Implement reduced-motion overrides
-8. Test animation performance
+1. Reference docs/motion-specification.md for all animation details
+2. Implement hero entrance animations (≤800ms total)
+3. Implement ambient animations (≤5s with pause controls, no flashing)
+4. Implement hover/focus transitions
+5. Implement scroll reveals with IntersectionObserver (no-preference only)
+6. Implement sticky navigation scroll detection
+7. Configure ViewportScroller.setOffset for sticky header
+8. Implement reduced-motion overrides
+9. Test animation performance
 
 ### Phase 6: Accessibility (Frontend Engineer + QA)
 1. Add skip link
@@ -450,8 +479,8 @@ INTERFACES
 
 ### MUST HAVE (Blocking)
 - [ ] All sections present and navigable
-- [ ] Hero headline exactly: "I TURN / IDEAS INTO / INTERFACES" (IDEAS INTO emerald)
-- [ ] Subline exactly: "Thoughtful software, from the first sketch to the final click."
+- [ ] Hero headline exactly: "FROM BLUEPRINT / TO BROWSER / WITH PURPOSE" (TO BROWSER emerald)
+- [ ] Subline exactly: "Clear interfaces, careful engineering, and attention to the details people use."
 - [ ] Four feature items with icons and labels visible
 - [ ] "Fictional demo" badge visible on all demo projects
 - [ ] Pill-shaped sticky navigation with compact behavior after scroll
@@ -472,7 +501,7 @@ INTERFACES
 
 ### SHOULD HAVE (Important)
 - [ ] SVG device mockups integrated in hero
-- [ ] Floating terminal SVG (desktop)
+- [ ] Floating terminal SVG (desktop) with approved headline
 - [ ] Stat tiles with glowing effect
 - [ ] Editor-style project cards with chrome dots
 - [ ] Smooth scroll behavior (respects reduced-motion)
@@ -548,6 +577,7 @@ INTERFACES
 - [ ] Approve motion specifications and animation approach (≤800ms entrance, ≤5s ambient)
 - [ ] Review SVG asset strategy
 - [ ] Confirm no new dependencies required (GSAP, etc.)
+- [ ] Verify approved hero headline implementation approach
 
 ### With Frontend Engineer
 - [ ] Review complete specification documents
@@ -555,6 +585,7 @@ INTERFACES
 - [ ] Implement per workflow phases
 - [ ] Coordinate on technical questions
 - [ ] Report implementation blockers
+- [ ] Confirm hero headline and subline content accuracy
 
 ### With QA Engineer
 - [ ] Review acceptance criteria
@@ -562,6 +593,7 @@ INTERFACES
 - [ ] Report visual regressions
 - [ ] Verify accessibility compliance
 - [ ] Test animation performance
+- [ ] Verify approved content is correctly implemented
 
 ### With DevOps Engineer
 - [ ] Configure asset caching headers
@@ -580,23 +612,24 @@ INTERFACES
 ### Committed Files
 
 **Documentation (docs/):**
-- ✓ visual-handoff.md (32,638 bytes) - Primary specification
+- ✓ visual-handoff.md (32,638 bytes) - Primary specification with approved headline
 - ✓ responsive-layouts.md (25,538 bytes) - Layout specifications
 - ✓ component-specifications.md (20,911 bytes) - Component catalog
 - ✓ asset-manifest.md (14,583 bytes) - Asset integration guide
+- ✓ motion-specification.md - Comprehensive animation specifications
 - ✓ design-system.md (13,619 bytes) - Updated design system
 - ✓ test-plan.md (7,039 bytes) - Existing QA plan
 
 **Assets (frontend/src/assets/portfolio/):**
 - ✓ README.md (3,202 bytes) - Asset directory documentation
-- ✓ svg/logo-badge.svg (948 bytes) - Vector logo
-- ✓ svg/feature-icons.svg (1,948 bytes) - Icon symbol definitions
+- ✓ svg/logo-badge.svg (948 bytes) - Vector logo with neon glow
+- ✓ svg/feature-icons.svg (1,948 bytes) - Four feature icon symbols
 - ✓ svg/network-texture.svg (1,640 bytes) - Vector background pattern
-- ✓ svg/devices-combined.svg - Device mockups (laptop, tablet, phone)
-- ✓ svg/terminal-window.svg - Translucent terminal frame
-- ✓ svg/project-abstract-1.svg - Geometric hexagon composition
-- ✓ svg/project-abstract-2.svg - Flowing data streams
-- ✓ svg/nav-utility-icons.svg - Navigation and utility icons
+- ✓ svg/devices-combined.svg - Device mockups (laptop, tablet, phone) with portfolio previews
+- ✓ svg/terminal-window.svg - Translucent terminal frame with approved headline
+- ✓ svg/project-abstract-1.svg - Geometric hexagon composition for demo projects
+- ✓ svg/project-abstract-2.svg - Flowing data streams for demo projects
+- ✓ svg/nav-utility-icons.svg - Navigation and utility icon symbols
 
 **Design Tokens (frontend/src/styles/):**
 - ✓ _tokens.scss (1,896 bytes) - Consistent with specifications
@@ -604,6 +637,8 @@ INTERFACES
 ### Visual Asset Sources
 
 All visual assets are provided as editable SVG sources committed to the repository under `frontend/src/assets/portfolio/svg/`. No PNG files are available or required. All device mockups, terminal windows, project artwork, icons, and decorative elements are vector-based and fully editable.
+
+**Terminal Window SVG:** Updated to reflect approved headline "FROM BLUEPRINT TO BROWSER WITH PURPOSE" with accent line styling.
 
 ---
 
@@ -614,18 +649,21 @@ All visual assets are provided as editable SVG sources committed to the reposito
 2. Verify all SVG assets are accessible and render correctly
 3. Begin Phase 1: Asset Integration
 4. Test SVG rendering in target browsers
+5. Verify approved hero headline content
 
 ### Short Term (Frontend Engineer)
 1. Implement base styles and design tokens (88rem max-width)
 2. Implement pill-shaped navigation with sticky behavior
-3. Implement hero section with SVG device mockups
-4. Implement project cards with editor chrome and 4-column wide layout
+3. Implement hero section with approved headline "FROM BLUEPRINT / TO BROWSER / WITH PURPOSE"
+4. Integrate SVG device mockups and terminal window
+5. Implement project cards with editor chrome and 4-column wide layout
 
 ### Medium Term (Frontend Engineer + QA)
 1. Complete all responsive layouts (mobile, tablet, desktop, wide)
-2. Implement animations and motion (≤800ms entrance, ≤5s ambient)
+2. Implement animations per motion-specification.md (≤800ms entrance, ≤5s ambient)
 3. Add accessibility attributes
 4. Begin testing
+5. Verify approved content accuracy
 
 ### Before Launch (All Team)
 1. Complete QA testing
@@ -639,7 +677,7 @@ All visual assets are provided as editable SVG sources committed to the reposito
 ## Support & Questions
 
 ### For Design Questions
-- Reference: docs/visual-handoff.md (primary spec)
+- Reference: docs/visual-handoff.md (primary spec with approved content)
 - Contact: UI/UX & Animation Specialist
 
 ### For Layout Questions
@@ -648,6 +686,10 @@ All visual assets are provided as editable SVG sources committed to the reposito
 
 ### For Component Questions
 - Reference: docs/component-specifications.md
+- Contact: UI/UX & Animation Specialist
+
+### For Motion/Animation Questions
+- Reference: docs/motion-specification.md
 - Contact: UI/UX & Animation Specialist
 
 ### For Asset Questions
@@ -682,9 +724,18 @@ All visual assets are provided as editable SVG sources committed to the reposito
   - Refined animation specifications (≤800ms entrance, ≤5s ambient)
   - Added new SVG assets: devices-combined, terminal-window, project-abstract-1, project-abstract-2, nav-utility-icons
 
+- **v1.2** - 2024-12-24 - Final approved content update
+  - Updated hero headline to "FROM BLUEPRINT / TO BROWSER / WITH PURPOSE"
+  - Updated subline to "Clear interfaces, careful engineering, and attention to the details people use."
+  - Added reference to motion-specification.md document
+  - Verified all asset listings and descriptions
+  - Updated acceptance criteria to reflect approved content
+  - Ensured consistency across all specification documents
+  - Terminal window SVG updated with approved headline
+
 ---
 
-**This handoff is complete and ready for implementation. All specifications are documented, all visual assets are committed as editable SVG sources, and no PNG files are required. Frontend Engineer may proceed with Phase 1: Asset Integration.**
+**This handoff is complete and ready for implementation. All specifications are documented, all visual assets are committed as editable SVG sources with approved content, and no PNG files are required. Frontend Engineer may proceed with Phase 1: Asset Integration.**
 
 **No backend, database, API, infrastructure, or test changes are required. This is a pure frontend visual design handoff.**
 
