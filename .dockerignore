@@ -5,6 +5,7 @@
 !backend/Program.cs
 !backend/Data.cs
 !backend/PortfolioReader.cs
+!backend/PortfolioFailureDiagnostics.cs
 !frontend/
 !frontend/package.json
 !frontend/package-lock.json

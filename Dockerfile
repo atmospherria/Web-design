@@ -15,7 +15,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS dotnet-build
 WORKDIR /src/backend
 COPY backend/Portfolio.Api.csproj ./
 RUN dotnet restore Portfolio.Api.csproj
-COPY backend/Program.cs backend/Data.cs backend/PortfolioReader.cs ./
+COPY backend/Program.cs backend/Data.cs backend/PortfolioReader.cs backend/PortfolioFailureDiagnostics.cs ./
 RUN dotnet publish Portfolio.Api.csproj -c Release --no-restore -o /out
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime

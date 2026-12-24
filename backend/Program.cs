@@ -1,6 +1,7 @@
 
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Portfolio.Api;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -54,15 +55,10 @@ if (int.TryParse(Environment.GetEnvironmentVariable("PORT"), out var port) &&
     builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 }
 
-builder.Logging.AddFilter(
-    "Microsoft.EntityFrameworkCore.Database",
-    LogLevel.None);
-
-builder.Logging.AddFilter(
-    "Microsoft.EntityFrameworkCore.Query",
-    LogLevel.None);
-
-builder.Services.AddDbContext<PortfolioDbContext>(options =>
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<PortfolioConnectionDiagnostics>();
+builder.Services.AddSingleton<PortfolioCommandDiagnostics>();
+builder.Services.AddDbContext<PortfolioDbContext>((services, options) =>
 {
     var connectionString =
         builder.Configuration.GetConnectionString("Portfolio");
@@ -79,6 +75,14 @@ builder.Services.AddDbContext<PortfolioDbContext>(options =>
     {
         throw new DatabaseUnavailableException();
     }
+
+    // EF's database, query and execution-strategy logs can include raw details
+    // even with sensitive-data logging off. Suppress ILogger output for this
+    // context only; EF still dispatches interceptor callbacks.
+    options.UseLoggerFactory(NullLoggerFactory.Instance)
+        .AddInterceptors(
+            services.GetRequiredService<PortfolioConnectionDiagnostics>(),
+            services.GetRequiredService<PortfolioCommandDiagnostics>());
 
     options.UseSqlServer(
         connectionString,
@@ -155,23 +159,7 @@ app.Use(async (context, next) =>
     catch (Exception ex)
     {
         var status = IsKnownFailure(ex) ? 503 : 500;
-
-        if (app.Environment.IsDevelopment())
-        {
-            // Detailed exception is available only in local development.
-            app.Logger.LogError(
-                ex,
-                "Request failed. TraceId: {TraceId}",
-                context.TraceIdentifier);
-        }
-        else
-        {
-            // Never expose exception details in production logs.
-            app.Logger.LogError(
-                "Request failed with status {StatusCode}. TraceId: {TraceId}",
-                status,
-                context.TraceIdentifier);
-        }
+        PortfolioFailureDiagnostics.Log(app.Logger, context, status, ex);
 
         if (context.Response.HasStarted)
             throw;
