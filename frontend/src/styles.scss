@@ -296,11 +296,10 @@ main:focus-visible {
 .hero { 
   position: relative;
   min-height: calc(100vh - 80px);
-  max-height: calc(100vh - 80px);
   padding: 4rem 0; 
   display: flex;
   align-items: center;
-  contain: layout style paint;
+  contain: layout style;
   
   &::before {
     content: '';
@@ -325,7 +324,6 @@ main:focus-visible {
   
   @media (max-width: 63.99rem) {
     min-height: auto;
-    max-height: none;
     padding: 3rem 0;
     
     .wrap {
@@ -528,22 +526,9 @@ main:focus-visible {
   max-width: 16rem;
   height: auto;
   filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.3));
-  margin-top: 1rem;
   
   @media (prefers-reduced-motion: no-preference) {
     animation: float 3s ease-in-out infinite;
-  }
-  
-  @media (min-width: 64rem) {
-    position: absolute;
-    top: 50%;
-    right: -1rem;
-    transform: translateY(-50%);
-    margin-top: 0;
-  }
-  
-  @media (min-width: 80rem) {
-    right: -2rem;
   }
   
   @media (max-width: 63.99rem) {
@@ -556,29 +541,15 @@ main:focus-visible {
   max-width: 16rem;
   height: auto;
   filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.3));
-  margin-top: 1rem;
   position: relative;
   
   @media (prefers-reduced-motion: no-preference) {
     animation: float 3s ease-in-out infinite;
   }
   
-  @media (min-width: 64rem) {
-    position: absolute;
-    top: 50%;
-    right: -1rem;
-    transform: translateY(-50%);
-    margin-top: 0;
-  }
-  
-  @media (min-width: 80rem) {
-    right: -2rem;
-  }
-  
   @media (max-width: 63.99rem) {
     margin-inline: auto;
     position: static;
-    transform: none;
   }
   
   .terminal-svg-bg {
@@ -1691,19 +1662,10 @@ ul {
 
 @keyframes float {
   0%, 100% {
-    transform: translateY(-50%);
+    transform: translateY(0);
   }
   50% {
-    transform: translateY(calc(-50% - 10px));
-  }
-  
-  @media (max-width: 63.99rem) {
-    0%, 100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-10px);
-    }
+    transform: translateY(-10px);
   }
 }
 
@@ -1791,7 +1753,6 @@ ul {
   .hero { 
     padding: 3rem 0;
     min-height: auto;
-    max-height: none;
     
     .wrap {
       grid-template-columns: 1fr;
@@ -1811,7 +1772,6 @@ ul {
   
   .terminal-window {
     position: static;
-    transform: none;
     margin-inline: auto;
     width: 100%;
     max-width: 28rem;
@@ -1819,7 +1779,6 @@ ul {
   
   .terminal-float {
     position: static;
-    transform: none;
     margin-inline: auto;
   }
 }
