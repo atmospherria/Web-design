@@ -54,37 +54,19 @@
     <!-- Data nodes along streams -->
     <g fill="#40e69a">
       <!-- Top stream nodes -->
-      <circle cx="100" cy="70" r="4" opacity="0.9">
-        <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2s" repeatCount="2"/>
-      </circle>
-      <circle cx="250" cy="95" r="5" opacity="0.8">
-        <animate attributeName="opacity" values="0.8;0.3;0.8" dur="2.5s" repeatCount="2"/>
-      </circle>
-      <circle cx="400" cy="105" r="4" opacity="0.7">
-        <animate attributeName="opacity" values="0.7;0.2;0.7" dur="2s" repeatCount="2"/>
-      </circle>
+      <circle cx="100" cy="70" r="4" opacity="0.9"/>
+      <circle cx="250" cy="95" r="5" opacity="0.8"/>
+      <circle cx="400" cy="105" r="4" opacity="0.7"/>
       
       <!-- Middle stream nodes -->
-      <circle cx="150" cy="195" r="6" opacity="1">
-        <animate attributeName="opacity" values="1;0.4;1" dur="2.2s" repeatCount="2"/>
-      </circle>
-      <circle cx="300" cy="200" r="7" opacity="0.9">
-        <animate attributeName="r" values="7;9;7" dur="2s" repeatCount="2"/>
-      </circle>
-      <circle cx="450" cy="205" r="5" opacity="0.8">
-        <animate attributeName="opacity" values="0.8;0.3;0.8" dur="2s" repeatCount="2"/>
-      </circle>
+      <circle cx="150" cy="195" r="6" opacity="1"/>
+      <circle cx="300" cy="200" r="7" opacity="0.9"/>
+      <circle cx="450" cy="205" r="5" opacity="0.8"/>
       
       <!-- Lower stream nodes -->
-      <circle cx="180" cy="290" r="4" opacity="0.7">
-        <animate attributeName="opacity" values="0.7;0.2;0.7" dur="2s" repeatCount="2"/>
-      </circle>
-      <circle cx="320" cy="308" r="5" opacity="0.6">
-        <animate attributeName="opacity" values="0.6;0.2;0.6" dur="2s" repeatCount="2"/>
-      </circle>
-      <circle cx="480" cy="302" r="4" opacity="0.5">
-        <animate attributeName="opacity" values="0.5;0.1;0.5" dur="2s" repeatCount="2"/>
-      </circle>
+      <circle cx="180" cy="290" r="4" opacity="0.7"/>
+      <circle cx="320" cy="308" r="5" opacity="0.6"/>
+      <circle cx="480" cy="302" r="4" opacity="0.5"/>
     </g>
     
     <!-- Connection lines between nodes -->
@@ -104,15 +86,7 @@
     <circle cx="0" cy="0" r="20" fill="none" stroke="#40e69a" stroke-width="1.5" opacity="0.6"/>
     
     <!-- Scan line -->
-    <line x1="0" y1="0" x2="0" y2="-80" stroke="#40e69a" stroke-width="2" opacity="0.6">
-      <animateTransform 
-        attributeName="transform" 
-        type="rotate" 
-        from="0" 
-        to="360" 
-        dur="2.5s" 
-        repeatCount="2"/>
-    </line>
+    <line x1="0" y1="0" x2="0" y2="-80" stroke="#40e69a" stroke-width="2" opacity="0.6"/>
     
     <!-- Center dot -->
     <circle cx="0" cy="0" r="3" fill="#40e69a" opacity="0.9"/>
