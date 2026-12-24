@@ -263,25 +263,25 @@ export class AppComponent implements OnInit, OnDestroy {
             <div class="hero-features animate-hero-features">
               <div class="feature-item">
                 <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <use href="assets/portfolio/svg/feature-icons.svg#lightning"/>
+                  <use href="assets/portfolio/svg/feature-icons.svg#icon-lightning"/>
                 </svg>
                 <span>Fast & Scalable</span>
               </div>
               <div class="feature-item">
                 <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <use href="assets/portfolio/svg/feature-icons.svg#shield"/>
+                  <use href="assets/portfolio/svg/feature-icons.svg#icon-shield"/>
                 </svg>
                 <span>Clean & Secure</span>
               </div>
               <div class="feature-item">
                 <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <use href="assets/portfolio/svg/feature-icons.svg#stack"/>
+                  <use href="assets/portfolio/svg/feature-icons.svg#icon-stack"/>
                 </svg>
                 <span>Modern Stack</span>
               </div>
               <div class="feature-item">
                 <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <use href="assets/portfolio/svg/feature-icons.svg#people"/>
+                  <use href="assets/portfolio/svg/feature-icons.svg#icon-people"/>
                 </svg>
                 <span>Client Focused</span>
               </div>
