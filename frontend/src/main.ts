@@ -20,7 +20,21 @@ bootstrapApplication(AppComponent, {
       provide: APP_INITIALIZER,
       useFactory: (viewportScroller: ViewportScroller) => {
         return () => {
-          viewportScroller.setOffset([0, 72]);
+          const GAP = 8;
+          const FALLBACK_HEIGHT = 64;
+          let offsetHeight = FALLBACK_HEIGHT;
+
+          if (typeof document !== 'undefined') {
+            const headerElement = document.querySelector('.site-header') as HTMLElement;
+            if (headerElement) {
+              const measuredHeight = headerElement.offsetHeight;
+              if (measuredHeight > 0) {
+                offsetHeight = measuredHeight + GAP;
+              }
+            }
+          }
+
+          viewportScroller.setOffset([0, offsetHeight]);
         };
       },
       deps: [ViewportScroller],
