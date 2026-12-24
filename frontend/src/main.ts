@@ -22,19 +22,32 @@ bootstrapApplication(AppComponent, {
         return () => {
           const GAP = 8;
           const FALLBACK_HEIGHT = 64;
-          let offsetHeight = FALLBACK_HEIGHT;
 
-          if (typeof document !== 'undefined') {
-            const headerElement = document.querySelector('.site-header') as HTMLElement;
-            if (headerElement) {
-              const measuredHeight = headerElement.offsetHeight;
-              if (measuredHeight > 0) {
-                offsetHeight = measuredHeight + GAP;
-              }
+          viewportScroller.setOffset((): [number, number] => {
+            if (typeof document === 'undefined') {
+              return [0, FALLBACK_HEIGHT];
             }
-          }
 
-          viewportScroller.setOffset([0, offsetHeight]);
+            const headerElement = document.querySelector('.site-header') as HTMLElement;
+            if (!headerElement) {
+              return [0, FALLBACK_HEIGHT];
+            }
+
+            const computedStyle = window.getComputedStyle(headerElement);
+            const position = computedStyle.position;
+            const isSticky = position === 'sticky' || position === 'fixed';
+
+            if (!isSticky) {
+              return [0, FALLBACK_HEIGHT];
+            }
+
+            const measuredHeight = headerElement.offsetHeight;
+            if (measuredHeight > 0) {
+              return [0, measuredHeight + GAP];
+            }
+
+            return [0, FALLBACK_HEIGHT];
+          });
         };
       },
       deps: [ViewportScroller],
