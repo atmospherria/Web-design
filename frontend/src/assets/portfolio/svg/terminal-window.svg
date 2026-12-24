@@ -88,30 +88,35 @@
         <!-- Line 6: body opening -->
         <text x="10" y="100" fill="#ff8b94" opacity="0.9">&lt;body&gt;</text>
         
-        <!-- Line 7: header -->
-        <text x="20" y="120" fill="#ff8b94" opacity="0.9">&lt;header&gt;</text>
+        <!-- Line 7: h1 opening -->
+        <text x="20" y="120" fill="#ff8b94" opacity="0.9">&lt;h1&gt;</text>
         
-        <!-- Line 8: h1 with emerald glow -->
-        <text x="30" y="140" fill="#ff8b94" opacity="0.9">&lt;h1&gt;</text>
-        <text x="70" y="140" fill="#40e69a" opacity="1" filter="url(#textGlow)">I TURN IDEAS INTO</text>
+        <!-- Line 8: FROM BLUEPRINT -->
+        <text x="30" y="140" fill="#f0f7f3" opacity="0.95">FROM BLUEPRINT</text>
+        <text x="150" y="140" fill="#ff8b94" opacity="0.9">&lt;br/&gt;</text>
         
-        <!-- Line 9: continuation -->
-        <text x="30" y="160" fill="#40e69a" opacity="1" filter="url(#textGlow)">INTERFACES</text>
-        <text x="140" y="160" fill="#ff8b94" opacity="0.9">&lt;/h1&gt;</text>
+        <!-- Line 9: span with TO BROWSER -->
+        <text x="30" y="160" fill="#ff8b94" opacity="0.9">&lt;span</text>
+        <text x="80" y="160" fill="#ffd56b" opacity="0.9">class</text>
+        <text x="120" y="160" fill="#b8c9c0" opacity="0.7">=</text>
+        <text x="130" y="160" fill="#a0d9b4" opacity="0.9">"accent"</text>
+        <text x="190" y="160" fill="#ff8b94" opacity="0.9">&gt;</text>
+        <text x="200" y="160" fill="#40e69a" opacity="1" filter="url(#textGlow)">TO BROWSER</text>
         
-        <!-- Line 10: header closing -->
-        <text x="20" y="180" fill="#ff8b94" opacity="0.9">&lt;/header&gt;</text>
+        <!-- Line 10: span closing and br -->
+        <text x="30" y="180" fill="#ff8b94" opacity="0.9">&lt;/span&gt;&lt;br/&gt;</text>
         
-        <!-- Line 11: body closing -->
-        <text x="10" y="200" fill="#ff8b94" opacity="0.9">&lt;/body&gt;</text>
+        <!-- Line 11: WITH PURPOSE and h1 closing -->
+        <text x="30" y="200" fill="#f0f7f3" opacity="0.95">WITH PURPOSE</text>
+        <text x="140" y="200" fill="#ff8b94" opacity="0.9">&lt;/h1&gt;</text>
         
-        <!-- Line 12: html closing -->
-        <text x="0" y="220" fill="#ff8b94" opacity="0.9">&lt;/html&gt;</text>
+        <!-- Line 12: body and html closing -->
+        <text x="10" y="220" fill="#ff8b94" opacity="0.9">&lt;/body&gt;&lt;/html&gt;</text>
       </g>
     </g>
     
     <!-- Cursor blink -->
-    <rect x="280" y="198" width="8" height="16" fill="#40e69a" opacity="0.8">
+    <rect x="210" y="198" width="8" height="16" fill="#40e69a" opacity="0.8">
       <animate attributeName="opacity" values="0.8;0;0.8" dur="1.2s" repeatCount="indefinite"/>
     </rect>
   </g>
