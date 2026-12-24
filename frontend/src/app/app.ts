@@ -15,14 +15,13 @@ type State<T> = { status: 'loading' } | { status: 'error'; message: string } | {
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header" [class.compact]="isCompact()" [class.menu-open]="menuOpen()">
       <div class="header-inner">
-        <div class="logo-badge">
-          <svg viewBox="0 0 40 40" aria-hidden="true">
-            <rect x="2" y="2" width="36" height="36" rx="8" fill="currentColor" opacity="0.1"/>
-            <path d="M12 10 L20 20 L12 30 M20 10 L28 20 L20 30" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+        <div class="brand">
+          <div class="logo-badge">
+            <img src="assets/portfolio/svg/logo-badge.svg" alt="Portfolio logo" />
+          </div>
         </div>
         
-        <nav class="pill-nav" id="primary-nav" aria-label="Primary navigation">
+        <nav class="nav" id="primary-nav" aria-label="Primary navigation">
           <a routerLink="/" fragment="" 
              (click)="navigateToSection(''); menuOpen.set(false)" 
              [attr.aria-current]="activeSection() === 'home' ? 'page' : null"
@@ -61,7 +60,7 @@ type State<T> = { status: 'loading' } | { status: 'error'; message: string } | {
         </nav>
 
         <div class="online-status">
-          <span class="status-dot" aria-hidden="true">●</span>
+          <span class="status-dot" aria-hidden="true"></span>
           <span>ONLINE</span>
         </div>
 
@@ -237,29 +236,27 @@ export class AppComponent implements OnInit, OnDestroy {
           </div>
         }
         @else {
-          <div class="hero-content">
-            <div class="hero-copy animate-hero-copy">
-              <p class="owner-name">{{ state.data.profile.displayName || '—' }}</p>
-              <h1 id="hero-title" class="hero-headline">
-                <span class="line">FROM BLUEPRINT</span>
-                <span class="line accent-line"><em>TO BROWSER</em></span>
-                <span class="line">WITH PURPOSE<span class="accent">.</span></span>
-              </h1>
-              <p class="hero-subline">Clear interfaces, careful engineering, and attention to the details people use.</p>
-              
-              <p class="hero-bio">{{ state.data.profile.bio || 'Bio coming soon.' }}</p>
-              
-              <div class="actions">
-                <a class="button primary" routerLink="/" fragment="projects" (click)="scrollToSection('projects')">
-                  Explore projects <span aria-hidden="true">↗</span>
-                </a>
-                <a class="button secondary" routerLink="/" fragment="contact" (click)="scrollToSection('contact')">
-                  Get in touch <span aria-hidden="true">↗</span>
-                </a>
-              </div>
+          <div class="hero-copy animate-hero-copy">
+            <p class="owner-name">{{ state.data.profile.displayName || '—' }}</p>
+            <h1 id="hero-title" class="hero-headline">
+              <span class="line">FROM BLUEPRINT</span>
+              <span class="line accent-line"><em>TO BROWSER</em></span>
+              <span class="line">WITH PURPOSE<span class="accent">.</span></span>
+            </h1>
+            <p class="hero-subline">Clear interfaces, careful engineering, and attention to the details people use.</p>
+            
+            <p class="hero-bio">{{ state.data.profile.bio || 'Bio coming soon.' }}</p>
+            
+            <div class="actions">
+              <a class="button primary" routerLink="/" fragment="projects" (click)="scrollToSection('projects')">
+                Explore projects <span aria-hidden="true">↗</span>
+              </a>
+              <a class="button secondary" routerLink="/" fragment="contact" (click)="scrollToSection('contact')">
+                Get in touch <span aria-hidden="true">↗</span>
+              </a>
             </div>
 
-            <div class="hero-features animate-hero-features">
+            <div class="hero-features">
               <div class="feature-item">
                 <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true">
                   <use href="assets/portfolio/svg/feature-icons.svg#icon-lightning"/>
@@ -285,28 +282,28 @@ export class AppComponent implements OnInit, OnDestroy {
                 <span>Client Focused</span>
               </div>
             </div>
+          </div>
 
-            <div class="hero-visual animate-hero-visual">
-              <img src="assets/portfolio/svg/devices-combined.svg" alt="Responsive device mockups" class="devices-combined" />
+          <div class="hero-visual animate-hero-visual">
+            <img src="assets/portfolio/svg/devices-combined.svg" alt="Responsive device mockups" class="devices-combined" />
+            
+            <div class="terminal-window floating-element">
+              <img src="assets/portfolio/svg/terminal-window.svg" 
+                   alt="" 
+                   aria-hidden="true" 
+                   class="terminal-svg-bg" />
               
-              <div class="terminal-window floating-element">
-                <img src="assets/portfolio/svg/terminal-window.svg" 
-                     alt="" 
-                     aria-hidden="true" 
-                     class="terminal-svg-bg" />
-                
-                <div class="terminal-overlay" aria-label="Terminal preview">
-                  <div class="terminal-header">
-                    <span class="terminal-dots" aria-hidden="true">
-                      <i></i><i></i><i></i>
-                    </span>
-                    <span class="terminal-title">~/portfolio</span>
-                  </div>
-                  <div class="terminal-body">
-                    <p><span class="prompt">$</span> cat preview.txt</p>
-                    <p class="output terminal-text">Modern web applications with clean architecture</p>
-                    <p class="output accent">◆</p>
-                  </div>
+              <div class="terminal-overlay" aria-label="Terminal preview">
+                <div class="terminal-header">
+                  <span class="terminal-dots" aria-hidden="true">
+                    <i></i><i></i><i></i>
+                  </span>
+                  <span class="terminal-title">~/portfolio</span>
+                </div>
+                <div class="terminal-body">
+                  <p><span class="prompt">$</span> cat preview.txt</p>
+                  <p class="output terminal-text">Modern web applications with clean architecture</p>
+                  <p class="output accent">◆</p>
                 </div>
               </div>
             </div>
