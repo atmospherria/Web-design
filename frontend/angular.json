@@ -18,9 +18,19 @@
             "assets": [
               "src/assets",
               {
-                "glob": "**/*.svg",
+                "glob": "devices-combined.svg",
                 "input": "src/assets/portfolio/svg",
-                "output": "/assets/portfolio/svg"
+                "output": "/assets"
+              },
+              {
+                "glob": "project-abstract-*.svg",
+                "input": "src/assets/portfolio/svg",
+                "output": "/assets"
+              },
+              {
+                "glob": "network-texture.svg",
+                "input": "src/assets/portfolio/svg",
+                "output": "/assets"
               }
             ]
           },
@@ -61,4 +71,3 @@
     }
   }
 }
-```
