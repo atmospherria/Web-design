@@ -20,6 +20,7 @@ body {
   color: $color-text; 
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
   line-height: 1.6;
+  overflow-x: hidden;
 }
 
 a { 
@@ -118,11 +119,11 @@ main:focus-visible {
   background: rgba(8, 13, 11, 0.9);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  transition: height $duration-standard $ease-standard;
-  height: 80px;
+  transition: min-height $duration-standard $ease-standard;
+  min-height: 5rem;
   
   &.scrolled {
-    height: 56px;
+    min-height: 3.5rem;
     
     .header-inner {
       min-height: 3.5rem;
@@ -132,7 +133,6 @@ main:focus-visible {
     
     .brand .logo-badge {
       width: 1.25rem;
-      height: 1.25rem;
     }
   }
   
@@ -165,11 +165,10 @@ main:focus-visible {
   
   .logo-badge {
     width: 1.5rem;
-    height: 1.5rem;
-    height: auto;
+    aspect-ratio: 1;
     flex-shrink: 0;
     display: block;
-    transition: all $duration-standard $ease-standard;
+    transition: width $duration-standard $ease-standard;
   }
 }
 
@@ -195,6 +194,7 @@ main:focus-visible {
   padding: .5rem 1rem;
   border-radius: 9999px;
   transition: all $duration-fast $ease-standard;
+  min-height: 2.75rem;
   
   .nav-icon {
     width: 1.125rem;
@@ -234,6 +234,7 @@ main:focus-visible {
   border: 1px solid rgba(64, 230, 154, 0.3);
   border-radius: 9999px;
   background: rgba(64, 230, 154, 0.1);
+  min-height: 2.75rem;
   
   &::before {
     content: '';
@@ -262,6 +263,7 @@ main:focus-visible {
   border: 1px solid rgba(64, 230, 154, 0.3);
   border-radius: 9999px;
   background: rgba(64, 230, 154, 0.1);
+  min-height: 2.75rem;
   
   &::before {
     content: '';
@@ -295,8 +297,8 @@ main:focus-visible {
 
 .hero { 
   position: relative;
-  min-height: calc(100vh - 80px);
-  padding: 4rem 0; 
+  min-height: calc(100vh - 5rem);
+  padding: clamp(2.5rem, 6vw, 4rem) 0; 
   display: flex;
   align-items: center;
   contain: layout style;
@@ -315,30 +317,19 @@ main:focus-visible {
   .wrap {
     position: relative;
     z-index: 1;
-    display: grid; 
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); 
-    gap: 3rem; 
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(2rem, 4vw, 3rem);
     align-items: center;
     width: 100%;
   }
   
   @media (max-width: 63.99rem) {
     min-height: auto;
-    padding: 3rem 0;
     
     .wrap {
-      grid-template-columns: 1fr;
-      gap: 2.5rem;
-      justify-items: center;
+      justify-content: center;
       text-align: center;
-    }
-  }
-  
-  @media (max-width: 47.99rem) {
-    padding: 2.5rem 0;
-    
-    .wrap {
-      gap: 2rem;
     }
   }
 }
@@ -347,6 +338,7 @@ main:focus-visible {
   position: relative;
   z-index: 1;
   min-width: 0;
+  flex: 1 1 min(100%, 32rem);
   max-width: 100%;
   
   .fadeUp {
@@ -381,8 +373,8 @@ main:focus-visible {
   letter-spacing: -0.055em; 
   font-style: italic;
   font-weight: 700;
-  margin-bottom: 1.4rem;
-  overflow-wrap: normal;
+  margin-bottom: clamp(1rem, 3vw, 1.4rem);
+  overflow-wrap: break-word;
   word-break: normal;
   hyphens: none;
   
@@ -423,7 +415,7 @@ main:focus-visible {
   line-height: 1.5;
   color: $color-text-muted;
   max-width: 38rem;
-  margin-bottom: 2.5rem;
+  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
   overflow-wrap: break-word;
   
   @media (max-width: 63.99rem) {
@@ -457,9 +449,10 @@ main:focus-visible {
 
 .hero-features {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: 1rem;
-  margin-bottom: 2rem;
+  margin-top: clamp(1.5rem, 3vw, 2rem);
+  margin-bottom: clamp(1.5rem, 3vw, 2rem);
   
   @media (max-width: 63.99rem) {
     max-width: 28rem;
@@ -498,27 +491,21 @@ main:focus-visible {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: clamp(1.5rem, 3vw, 2rem);
   min-width: 0;
-  max-width: 100%;
+  flex: 1 1 min(100%, 28rem);
+  max-width: min(100%, 32rem);
   
   @media (max-width: 63.99rem) {
-    max-width: 32rem;
-    width: 100%;
+    margin-inline: auto;
   }
 }
 
-.devices-container {
-  position: relative;
+.devices-combined {
   width: 100%;
   max-width: 100%;
-  
-  .devices-image,
-  .devices-combined {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
+  height: auto;
+  display: block;
 }
 
 .terminal-float {
@@ -550,12 +537,6 @@ main:focus-visible {
   @media (max-width: 63.99rem) {
     margin-inline: auto;
     position: static;
-  }
-  
-  .terminal-svg-bg {
-    width: 100%;
-    height: auto;
-    display: block;
   }
   
   .terminal-overlay {
@@ -651,7 +632,7 @@ main:focus-visible {
 
 .stat-tiles {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: 1rem;
   
   @media (max-width: 63.99rem) {
@@ -675,7 +656,7 @@ main:focus-visible {
   &::before {
     content: '';
     position: absolute;
-    inset: 0;
+    inset: -50%;
     background: radial-gradient(circle at center, rgba(64, 230, 154, 0.15), transparent 70%);
     opacity: 0;
     transition: opacity $duration-standard $ease-standard;
@@ -697,7 +678,7 @@ main:focus-visible {
   
   .stat-value {
     display: block;
-    font-size: 2rem;
+    font-size: clamp(1.75rem, 4vw, 2rem);
     font-weight: 700;
     color: $color-accent;
     font-family: ui-monospace, monospace;
@@ -714,8 +695,8 @@ main:focus-visible {
 }
 
 .cta-section {
-  margin-top: 3rem;
-  padding: 2.5rem 2rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1rem, 3vw, 2rem);
   background: linear-gradient(135deg, rgba(64, 230, 154, 0.12), rgba(64, 230, 154, 0.06));
   border: 1px solid rgba(64, 230, 154, 0.35);
   border-radius: .6rem;
@@ -726,7 +707,7 @@ main:focus-visible {
   &::before {
     content: '';
     position: absolute;
-    inset: 0;
+    inset: -50%;
     background: radial-gradient(circle at 50% 0%, rgba(64, 230, 154, 0.15), transparent 60%);
     pointer-events: none;
   }
@@ -742,7 +723,7 @@ main:focus-visible {
   p {
     color: $color-text-muted;
     margin: 0 0 1.75rem;
-    font-size: 1.05rem;
+    font-size: clamp(0.95rem, 2vw, 1.05rem);
     line-height: 1.6;
     position: relative;
     z-index: 1;
@@ -766,9 +747,9 @@ main:focus-visible {
 // =====================
 
 .about-section {
-  padding: 5rem 0;
+  padding: clamp(3.5rem, 8vw, 5rem) 0;
   border-top: 1px solid #273b33;
-  scroll-margin-top: 80px;
+  scroll-margin-top: 5rem;
   
   .section-heading {
     text-align: center;
@@ -781,20 +762,16 @@ main:focus-visible {
     
     p {
       color: $color-text-muted;
-      font-size: 1.1rem;
+      font-size: clamp(1rem, 2vw, 1.1rem);
     }
   }
 }
 
 .about-content {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: 2rem;
   margin-bottom: 3rem;
-  
-  @media (max-width: 63.99rem) {
-    grid-template-columns: 1fr;
-  }
 }
 
 .about-card {
@@ -877,12 +854,8 @@ main:focus-visible {
 
 .about-stats {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: 1rem;
-  
-  @media (max-width: 47.99rem) {
-    grid-template-columns: 1fr;
-  }
 }
 
 // =====================
@@ -939,7 +912,7 @@ h3 {
   display: flex; 
   flex-wrap: wrap; 
   gap: .75rem; 
-  margin-top: 2rem;
+  margin-top: clamp(1.5rem, 3vw, 2rem);
   
   @media (max-width: 63.99rem) {
     justify-content: center;
@@ -1008,6 +981,7 @@ h3 {
     font-weight: 600;
     border-radius: 9999px;
     transition: all $duration-fast $ease-standard;
+    min-height: 2.75rem;
     
     &:hover {
       color: $color-text;
@@ -1026,15 +1000,15 @@ h3 {
 // =====================
 
 .section { 
-  padding: 5rem 0; 
+  padding: clamp(3.5rem, 8vw, 5rem) 0; 
   border-top: 1px solid #273b33; 
-  scroll-margin-top: 80px;
+  scroll-margin-top: 5rem;
 }
 
 .section-heading { 
   text-align: center;
   max-width: 50rem;
-  margin: 0 auto 2.5rem;
+  margin: 0 auto clamp(2rem, 4vw, 2.5rem);
   
   h2 {
     margin-bottom: 1rem;
@@ -1074,6 +1048,7 @@ ul {
   max-width: 100%;
   flex-wrap: wrap;
   overflow-wrap: anywhere;
+  min-height: 2.75rem;
   
   strong {
     color: $color-text;
@@ -1128,27 +1103,42 @@ ul {
   
   p {
     color: $color-text-muted;
-    font-size: 1.1rem;
+    font-size: clamp(1rem, 2vw, 1.1rem);
   }
 }
 
 .project-grid { 
-  display: grid; 
-  grid-template-columns: repeat(3, minmax(0, 1fr)); 
+  display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   
-  @media (min-width: 80rem) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  > * {
+    flex: 1 1 min(100%, 18rem);
+    max-width: calc(25% - 0.75rem);
+  }
+  
+  @media (max-width: 79.99rem) {
+    > * {
+      max-width: calc(33.333% - 0.667rem);
+    }
   }
   
   @media (max-width: 63.99rem) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem;
+    
+    > * {
+      flex: 1 1 min(100%, 15rem);
+      max-width: calc(50% - 0.75rem);
+    }
   }
   
   @media (max-width: 47.99rem) {
-    grid-template-columns: 1fr;
     gap: 1rem;
+    
+    > * {
+      flex: 1 1 100%;
+      max-width: 100%;
+    }
   }
 }
 
@@ -1320,7 +1310,7 @@ ul {
   min-width: 0;
   
   h3 { 
-    font-size: 1.4rem; 
+    font-size: clamp(1.2rem, 2vw, 1.4rem); 
     margin: .6rem 0; 
     overflow-wrap: anywhere; 
   }
@@ -1379,7 +1369,7 @@ ul {
 }
 
 .empty-state {
-  grid-column: 1 / -1;
+  flex: 1 1 100%;
   text-align: center;
   padding: 4rem 2rem;
   color: $color-text-muted;
@@ -1515,7 +1505,7 @@ ul {
 // =====================
 
 .contact { 
-  padding-bottom: 7rem;
+  padding-bottom: clamp(5rem, 10vw, 7rem);
   
   h2 { 
     margin-bottom: 1.5rem; 
@@ -1539,6 +1529,7 @@ ul {
     gap: .5rem;
     transition: color $duration-fast $ease-standard;
     overflow-wrap: anywhere;
+    min-height: 2.75rem;
     
     &:hover { 
       color: $color-accent; 
@@ -1578,9 +1569,9 @@ ul {
 
 .detail { 
   padding-top: 4rem; 
-  padding-bottom: 7rem; 
+  padding-bottom: clamp(5rem, 10vw, 7rem); 
   min-height: 70vh;
-  scroll-margin-top: 80px;
+  scroll-margin-top: 5rem;
   
   h1 { 
     margin-top: .7rem; 
@@ -1615,7 +1606,7 @@ ul {
   padding: clamp(1.5rem, 4vw, 3rem);
   
   h2 { 
-    font-size: 1.35rem; 
+    font-size: clamp(1.2rem, 2vw, 1.35rem); 
     margin: 0 0 1rem; 
   }
 }
@@ -1751,19 +1742,25 @@ ul {
 
 @media (max-width: 63.99rem) { 
   .hero { 
-    padding: 3rem 0;
     min-height: auto;
     
     .wrap {
-      grid-template-columns: 1fr;
-      gap: 2.5rem;
-      justify-items: center;
+      justify-content: center;
       text-align: center;
     }
   }
   
+  .hero-copy {
+    flex: 1 1 100%;
+  }
+  
+  .hero-visual {
+    flex: 1 1 100%;
+    max-width: 32rem;
+  }
+  
   .hero-features {
-    grid-template-columns: 1fr;
+    max-width: 28rem;
   }
   
   .stat-tiles {
@@ -1785,45 +1782,71 @@ ul {
 
 @media (max-width: 47.99rem) { 
   .header-inner { 
-    flex-wrap: wrap; 
-    padding-block: .75rem; 
+    min-height: 4rem;
+    max-height: 4rem;
+    padding-block: .75rem;
+    position: relative;
   }
   
   .menu-toggle { 
     display: inline-block; 
+    z-index: 10;
   }
   
   .nav { 
-    display: none; 
-    flex-basis: 100%; 
-    flex-direction: column; 
-    align-items: stretch; 
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    flex-direction: column;
+    align-items: stretch;
     gap: 0;
     background: rgba(8, 13, 11, 0.98);
-    padding: 1rem 0;
+    padding: 1rem;
     border-top: 1px solid #273b33;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     
     a { 
       padding: .75rem 1rem;
       border-radius: .35rem;
+      justify-content: center;
     }
   }
   
-  .site-header.menu-open .nav {
-    display: flex;
+  .site-header {
+    &.scrolled {
+      min-height: 3.5rem;
+      
+      .header-inner {
+        min-height: 3.5rem;
+        max-height: 3.5rem;
+      }
+    }
+    
+    &.menu-open .nav {
+      display: flex;
+    }
   }
   
   .hero { 
-    padding: 2.5rem 0;
+    min-height: auto;
     
     .wrap {
-      grid-template-columns: 1fr;
       gap: 2rem;
     }
   }
   
   .hero-headline {
     font-size: clamp(1.75rem, 8vw, 2.5rem);
+  }
+  
+  .hero-copy {
+    flex: 1 1 100%;
+  }
+  
+  .hero-visual {
+    flex: 1 1 100%;
   }
   
   .terminal-window {
@@ -1838,9 +1861,13 @@ ul {
     grid-template-columns: 1fr;
   }
   
+  .hero-features {
+    grid-template-columns: 1fr;
+    max-width: 20rem;
+  }
+  
   .section { 
-    padding: 3.5rem 0;
-    scroll-margin-top: 80px;
+    scroll-margin-top: 4rem;
   }
   
   .section-heading { 
