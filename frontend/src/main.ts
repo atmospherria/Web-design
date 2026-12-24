@@ -13,7 +13,8 @@ bootstrapApplication(AppComponent, {
       withInMemoryScrolling({ 
         anchorScrolling: 'enabled', 
         scrollPositionRestoration: 'enabled' 
-      })
+      }),
+      withViewTransitions({ skipInitialTransition: true })
     ),
     {
       provide: APP_INITIALIZER,
