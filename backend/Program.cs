@@ -5,6 +5,12 @@ using Portfolio.Api;
 
 var builder = WebApplication.CreateBuilder(args);
 
+if (int.TryParse(Environment.GetEnvironmentVariable("PORT"), out var port) &&
+    port is > 0 and <= 65535)
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
+
 builder.Logging.AddFilter(
     "Microsoft.EntityFrameworkCore.Database",
     LogLevel.None);
@@ -125,6 +131,38 @@ app.Use(async (context, next) =>
                 : "Internal server error");
     }
 });
+
+app.UseRouting();
+app.UseStaticFiles();
+
+// Serve the Angular shell only for unmatched navigation paths, not API or asset requests.
+app.Use(async (context, next) =>
+{
+    var request = context.Request;
+    var path = request.Path;
+    if (context.GetEndpoint() is null &&
+        (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method)) &&
+        !path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase) &&
+        !path.StartsWithSegments("/healthz", StringComparison.OrdinalIgnoreCase) &&
+        !path.StartsWithSegments("/assets", StringComparison.OrdinalIgnoreCase) &&
+        !path.StartsWithSegments("/media", StringComparison.OrdinalIgnoreCase) &&
+        !Path.HasExtension(path.Value?.TrimEnd('/')))
+    {
+        var index = app.Environment.WebRootFileProvider.GetFileInfo("index.html");
+        if (index.Exists)
+        {
+            context.Response.ContentType = "text/html; charset=utf-8";
+            context.Response.ContentLength = index.Length;
+            if (!HttpMethods.IsHead(request.Method))
+                await context.Response.SendFileAsync(index, context.RequestAborted);
+            return;
+        }
+    }
+
+    await next(context);
+});
+
+app.MapGet("/healthz", () => Results.Ok());
 
 // API routes.
 var api = app.MapGroup("/api/v1");
