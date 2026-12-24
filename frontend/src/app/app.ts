@@ -290,21 +290,24 @@ export class AppComponent implements OnInit, OnDestroy {
               <img src="assets/portfolio/svg/devices-combined.svg" alt="Responsive device mockups" class="devices-combined" />
               
               <div class="terminal-window floating-element">
-                <object type="image/svg+xml" data="assets/portfolio/svg/terminal-window.svg" aria-label="Terminal preview">
-                  <div class="terminal-fallback">
-                    <div class="terminal-header">
-                      <span class="terminal-dots" aria-hidden="true">
-                        <i></i><i></i><i></i>
-                      </span>
-                      <span class="terminal-title">~/portfolio</span>
-                    </div>
-                    <div class="terminal-body">
-                      <p><span class="prompt">$</span> cat preview.txt</p>
-                      <p class="output terminal-text">Modern web applications with clean architecture</p>
-                      <p class="output accent">◆</p>
-                    </div>
+                <img src="assets/portfolio/svg/terminal-window.svg" 
+                     alt="" 
+                     aria-hidden="true" 
+                     class="terminal-svg-bg" />
+                
+                <div class="terminal-overlay" aria-label="Terminal preview">
+                  <div class="terminal-header">
+                    <span class="terminal-dots" aria-hidden="true">
+                      <i></i><i></i><i></i>
+                    </span>
+                    <span class="terminal-title">~/portfolio</span>
                   </div>
-                </object>
+                  <div class="terminal-body">
+                    <p><span class="prompt">$</span> cat preview.txt</p>
+                    <p class="output terminal-text">Modern web applications with clean architecture</p>
+                    <p class="output accent">◆</p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
