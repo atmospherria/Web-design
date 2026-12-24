@@ -132,6 +132,12 @@ main:focus-visible {
       height: 1.25rem;
     }
   }
+  
+  &.menu-open {
+    nav {
+      display: flex;
+    }
+  }
 }
 
 .header-inner { 
@@ -212,7 +218,8 @@ nav a {
   }
 }
 
-.online-badge {
+.online-badge,
+.online-status {
   display: inline-flex;
   align-items: center;
   gap: .4rem;
@@ -595,6 +602,59 @@ nav a {
   .code-text { color: $color-text; }
 }
 
+.code-pane {
+  background: $color-surface;
+  border: 1px solid #365a49;
+  border-radius: .6rem;
+  overflow: hidden;
+  
+  .editor-bar {
+    background: rgba(0, 0, 0, 0.3);
+    border-bottom: 1px solid #365a49;
+    padding: .9rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    color: $color-text-muted;
+    font: .72rem ui-monospace, monospace;
+  }
+  
+  .code-content {
+    padding: 1.5rem;
+    font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', monospace;
+    font-size: .85rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  }
+  
+  .json-key {
+    color: #a8d5c3;
+  }
+  
+  .json-string {
+    color: $color-accent;
+  }
+  
+  .json-number {
+    color: #bd93f9;
+  }
+  
+  .json-boolean,
+  .json-null {
+    color: #ff79c6;
+  }
+  
+  .json-punctuation {
+    color: #8b9d94;
+  }
+}
+
 .about-stats {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -699,6 +759,40 @@ h3 {
     &:hover {
       border-color: $color-accent;
       background: rgba(64, 230, 154, 0.1);
+    }
+  }
+}
+
+// =====================
+// Pill Navigation
+// =====================
+
+.pill-nav {
+  display: inline-flex;
+  gap: .5rem;
+  padding: .25rem;
+  background: $color-surface;
+  border: 1px solid #365a49;
+  border-radius: 9999px;
+  
+  button {
+    padding: .5rem 1rem;
+    border: none;
+    background: transparent;
+    color: $color-text-muted;
+    font-size: .88rem;
+    font-weight: 600;
+    border-radius: 9999px;
+    transition: all $duration-fast $ease-standard;
+    
+    &:hover {
+      color: $color-text;
+      background: rgba(64, 230, 154, 0.1);
+    }
+    
+    &.active {
+      color: $color-background;
+      background: $color-accent;
     }
   }
 }
@@ -852,6 +946,76 @@ ul {
     @media (prefers-reduced-motion: no-preference) {
       transform: translateY(-2px);
       box-shadow: 0 8px 24px rgba(64, 230, 154, 0.15);
+    }
+  }
+}
+
+.project-card-skeleton {
+  display: flex;
+  flex-direction: column;
+  background: $color-surface;
+  border: 1px solid #365a49;
+  border-radius: .6rem;
+  height: 100%;
+  overflow: hidden;
+  opacity: 0.6;
+  
+  .skeleton-artwork {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    background: linear-gradient(
+      90deg,
+      rgba(53, 90, 73, 0.2) 0%,
+      rgba(53, 90, 73, 0.3) 50%,
+      rgba(53, 90, 73, 0.2) 100%
+    );
+    background-size: 200% 100%;
+    
+    @media (prefers-reduced-motion: no-preference) {
+      animation: shimmer 2s ease-in-out infinite;
+    }
+  }
+  
+  .card-body {
+    padding: 1.5rem;
+    
+    .skeleton-title {
+      height: 1.5rem;
+      width: 70%;
+      margin-bottom: 1rem;
+      background: linear-gradient(
+        90deg,
+        rgba(53, 90, 73, 0.2) 0%,
+        rgba(53, 90, 73, 0.3) 50%,
+        rgba(53, 90, 73, 0.2) 100%
+      );
+      background-size: 200% 100%;
+      border-radius: .25rem;
+      
+      @media (prefers-reduced-motion: no-preference) {
+        animation: shimmer 2s ease-in-out infinite;
+      }
+    }
+    
+    .skeleton-text {
+      height: .875rem;
+      margin-bottom: .5rem;
+      background: linear-gradient(
+        90deg,
+        rgba(53, 90, 73, 0.2) 0%,
+        rgba(53, 90, 73, 0.3) 50%,
+        rgba(53, 90, 73, 0.2) 100%
+      );
+      background-size: 200% 100%;
+      border-radius: .25rem;
+      
+      @media (prefers-reduced-motion: no-preference) {
+        animation: shimmer 2s ease-in-out infinite;
+      }
+      
+      &:last-child {
+        width: 60%;
+      }
     }
   }
 }
@@ -1406,6 +1570,10 @@ ul {
     }
   }
   
+  .site-header.menu-open nav {
+    display: flex;
+  }
+  
   .hero { 
     grid-template-columns: 1fr; 
     padding: 4rem 0; 
@@ -1467,6 +1635,7 @@ ul {
   .terminal-text,
   .stat-tile::before,
   .online-badge::before,
+  .online-status::before,
   .skeleton {
     animation: none !important;
   }
@@ -1537,7 +1706,8 @@ ul {
     animation: glow 2s ease-in-out infinite;
   }
   
-  .online-badge::before {
+  .online-badge::before,
+  .online-status::before {
     animation: pulse 2s ease-in-out infinite;
   }
   
