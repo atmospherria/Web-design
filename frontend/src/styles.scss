@@ -194,7 +194,7 @@ nav a {
     height: .5rem;
     background: $color-accent;
     border-radius: 50%;
-    animation: pulse 3s ease-in-out 3;
+    animation: pulse 2s ease-in-out 2;
   }
   
   @media (prefers-reduced-motion: reduce) {
@@ -352,7 +352,7 @@ nav a {
   right: -3rem;
   width: 16rem;
   height: auto;
-  animation: float 4s ease-in-out 2;
+  animation: float 2.5s ease-in-out 2;
   filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.3));
   
   @media (max-width: 63.99rem) {
@@ -389,7 +389,7 @@ nav a {
   
   &:hover::before {
     opacity: 1;
-    animation: glow 3s ease-in-out 2;
+    animation: glow 2s ease-in-out 2;
   }
   
   @media (prefers-reduced-motion: reduce) {
@@ -1307,15 +1307,15 @@ ul {
   }
   
   .terminal-float {
-    animation: float 4s ease-in-out 2;
+    animation: float 2.5s ease-in-out 2;
   }
   
   .stat-tile:hover::before {
-    animation: glow 3s ease-in-out 2;
+    animation: glow 2s ease-in-out 2;
   }
   
   .online-badge::before {
-    animation: pulse 3s ease-in-out 3;
+    animation: pulse 2s ease-in-out 2;
   }
   
   .skeleton {
