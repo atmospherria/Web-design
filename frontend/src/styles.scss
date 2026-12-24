@@ -510,7 +510,6 @@ main:focus-visible {
 
 .terminal-window {
   width: 100%;
-  max-width: 16rem;
   height: auto;
   filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.3));
   position: relative;
@@ -1762,18 +1761,6 @@ ul {
   .stat-tiles {
     grid-template-columns: repeat(2, 1fr);
   }
-  
-  .terminal-window {
-    position: static;
-    margin-inline: auto;
-    width: 100%;
-    max-width: 28rem;
-  }
-  
-  .terminal-float {
-    position: static;
-    margin-inline: auto;
-  }
 }
 
 @media (max-width: 47.99rem) { 
@@ -1853,14 +1840,6 @@ ul {
   
   .hero-visual {
     flex: 1 1 100%;
-  }
-  
-  .terminal-window {
-    max-width: 100%;
-  }
-  
-  .terminal-float {
-    max-width: 100%;
   }
   
   .stat-tiles {
