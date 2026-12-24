@@ -292,8 +292,6 @@ main:focus-visible {
   position: relative;
   min-height: calc(100vh - 5rem);
   padding: clamp(2.5rem, 6vw, 4rem) 0; 
-  display: flex;
-  align-items: center;
   contain: layout style;
   
   &::before {
@@ -509,7 +507,7 @@ main:focus-visible {
 }
 
 .terminal-window {
-  width: 100%;
+  max-width: 100%;
   height: auto;
   filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.3));
   position: relative;
@@ -524,7 +522,6 @@ main:focus-visible {
   
   @media (max-width: 63.99rem) {
     margin-inline: auto;
-    position: static;
   }
   
   .terminal-overlay {
